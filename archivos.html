@@ -1,0 +1,579 @@
+<!doctype html>
+<html lang="es" data-theme="mac" data-os="x">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f3f3f5" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#36363b" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Mac Monitor">
+<!--ICONO-->
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<title>Archivos del Mac</title>
+<script>
+try{ const t = localStorage.getItem('tema'), d = document.documentElement.dataset; if (t === 'mac') delete d.os; if (t === 'os9') d.os = '9'; }catch(e){}
+</script>
+<!--ESTILO-->
+<style>
+main{display:block;padding-top:8px}
+input,select{font:400 1rem/1.2 Geneva,Verdana,sans-serif;color:var(--ink);background:var(--raise);
+  border:1px solid var(--line);border-radius:6px;min-height:44px;padding:0 12px;min-width:0}
+::placeholder{color:var(--ink2);opacity:1}
+label{font-size:.875rem;font-weight:600}
+#gate{max-width:420px}
+#gate form,.dlg form{display:grid;gap:12px}
+.where{display:flex;flex-wrap:wrap;align-items:center;gap:4px 16px;margin-bottom:12px}
+#crumbs{display:flex;flex-wrap:wrap;align-items:center;min-width:0}
+#crumbs a{color:var(--act);text-decoration:none;padding:10px 0;font-weight:600;overflow-wrap:anywhere}
+#crumbs a:hover{text-decoration:underline}
+#crumbs a+a::before,#crumbs a+span::before{content:"/";color:var(--ink2);margin:0 8px;font-weight:400}
+#crumbs span{font-weight:600;overflow-wrap:anywhere}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+#q{flex:1 1 180px}
+.files>li{position:relative;display:grid;grid-template-columns:44px 44px minmax(0,1fr);align-items:center;gap:0 12px;border-top:1px solid var(--line);min-height:64px}
+.files>li:last-child{border-bottom:1px solid var(--line)}
+.files.roots>li{grid-template-columns:44px minmax(0,1fr)}
+.files .pick{position:relative;z-index:1;display:grid;place-items:center;width:44px;height:64px;cursor:pointer}
+.files .pick input{appearance:none;width:22px;height:22px;min-height:0;padding:0;margin:0;border:2px solid var(--ink2);border-radius:5px;background:transparent;cursor:pointer}
+.files .pick input:checked{background:var(--act);border-color:var(--act);box-shadow:inset 0 0 0 3px var(--page)}
+.files .sel{background:color-mix(in srgb,var(--act) 10%,var(--page))}
+.files .th{width:44px;height:44px;display:grid;place-items:center;color:var(--ink2);overflow:hidden}
+.files .th img{width:100%;height:100%;object-fit:cover;border-radius:4px}
+.files .th svg{width:34px;height:34px}
+.files .open{all:unset;display:block;cursor:pointer;padding:10px 0;min-width:0;-webkit-tap-highlight-color:transparent}
+.files .open::after{content:"";position:absolute;inset:0}
+.files .open:focus-visible::after{outline:3px solid var(--act);outline-offset:-3px}
+.files .open b{display:block;overflow-wrap:anywhere}
+@media(hover:hover){.files>li:not(.sel):hover{background:color-mix(in srgb,var(--ink) 5%,var(--page))}
+  .files .open:hover{background:none;color:inherit}}
+.files.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(146px,1fr));gap:12px;padding-top:6px}
+.files.grid>li{display:block;border:1px solid var(--line)!important;border-radius:6px;padding:8px}
+.files.grid .pick{position:absolute;left:2px;top:2px;height:44px}
+.files.grid .pick input{background-color:var(--page)}
+.files.grid .th{width:100%;height:110px}
+.files.grid .th svg{width:64px;height:64px}
+.files.grid .open{padding:8px 0 0}
+.files.grid .open b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:.9375rem}
+#bar{position:sticky;bottom:0;z-index:4;background:var(--page);border-top:2px solid var(--ink);margin-top:16px;
+  padding:12px 0 calc(12px + env(safe-area-inset-bottom));display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+#bar p{flex:1 1 100%;font-weight:600;overflow-wrap:anywhere}
+#bar .head{flex:1 1 100%;display:flex;align-items:center;gap:8px}
+#bar .head p{flex:1}
+@media(max-width:480px){#bar button{padding:0 12px}}
+#bar progress{flex:1 1 100%;width:100%;height:10px;accent-color:var(--act)}
+#drop{position:fixed;inset:0;z-index:9;display:grid;place-items:center;background:color-mix(in srgb,var(--page) 88%,transparent);
+  border:4px solid var(--act);font-size:1.5rem;font-weight:700;pointer-events:none}
+.dlg{width:min(440px,calc(100vw - 32px));border:1px solid var(--line);border-radius:10px;background:var(--page);color:var(--ink);padding:22px}
+.dlg::backdrop,#view::backdrop{background:rgb(4 14 24/.55)}
+.dlg h2{font-size:1.25rem;line-height:1.25;overflow-wrap:anywhere}
+.dlg p{overflow-wrap:anywhere}
+.dlg .btns{justify-content:flex-end;margin-top:6px}
+.dlg button.main{background:var(--act);color:var(--act-ink)}
+.dlg button.main.bad{background:var(--bad);border-color:var(--bad);color:var(--page)}
+#view{width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;border:0;padding:0;background:var(--page);color:var(--ink)}
+#view[open]{display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+#view .top{display:flex;align-items:center;gap:12px;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;border-bottom:1px solid var(--line)}
+#view h2{flex:1;min-width:0;font-size:1.0625rem;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#stage{min-height:0;display:grid;place-items:center;overflow:auto}
+#stage :is(img,video){max-width:100%;max-height:100%;min-height:0;object-fit:contain}
+#stage iframe{width:100%;height:100%;border:0;background:#fff}
+#stage pre{align-self:start;justify-self:stretch;margin:0;padding:16px;white-space:pre-wrap;overflow-wrap:anywhere;font:.875rem/1.5 ui-monospace,Menlo,monospace}
+#stage p{padding:24px;text-align:center}
+#view .btns{padding:10px 16px calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--line)}
+
+[data-theme=mac] body{grid-template-columns:minmax(0,1fr)}
+[data-theme=mac] #menu a{display:block!important}
+[data-theme=mac] :is(input,select){font:400 .9375rem/1.2 Geneva,Verdana,sans-serif;border:2px solid var(--ink);border-radius:0}
+[data-theme=mac] main{display:block}
+[data-theme=mac] #gate{margin:auto}
+[data-theme=mac] label{font:1.125rem/1.2 var(--chi)}
+[data-theme=mac] :is(#crumbs a,#crumbs span){font:1.1875rem/1.2 var(--chi)}
+[data-theme=mac] #crumbs a{text-decoration:underline}
+[data-theme=mac] .files .open{all:unset;display:block;cursor:pointer;padding:10px 0}
+[data-theme=mac] .files .open:is(:hover,:active){background:none;color:inherit}
+[data-theme=mac] .files .open b{font:1.1875rem/1.2 var(--chi)}
+[data-theme=mac] .files>li{border-top:2px dotted var(--ink)}
+[data-theme=mac] .files>li:last-child{border-bottom:0}
+[data-theme=mac] .files .sel{background:var(--ink);color:var(--page)}
+[data-theme=mac] .files .sel :is(.muted,.th){color:inherit}
+[data-theme=mac] .files .folder .th,[data-theme=mac] .files .th{color:inherit}
+[data-theme=mac] .files .th img{border-radius:0}
+[data-theme=mac] .files .pick input{border-color:currentColor;border-radius:0}
+[data-theme=mac] .files .pick input:checked{background:var(--page);border-color:var(--page);box-shadow:inset 0 0 0 4px var(--ink)}
+[data-theme=mac] .files.grid>li{border:2px solid var(--ink)!important;border-radius:0}
+[data-theme=mac] .files.grid .open{padding:8px 0 0}
+[data-theme=mac] #bar{margin:16px -16px -16px;padding:12px 16px calc(12px + env(safe-area-inset-bottom))}
+[data-theme=mac] #bar p{font:1.1875rem/1.2 var(--chi)}
+[data-theme=mac] .dlg{border:2px solid var(--ink);border-radius:0;padding:4px;box-shadow:none}
+[data-theme=mac] .dlg form{border:4px solid var(--ink);padding:20px}
+[data-theme=mac] .dlg::backdrop{background:transparent}
+[data-theme=mac] .dlg h2{font:1.375rem/1.15 var(--chi)}
+[data-theme=mac] .dlg button.main{background:var(--page);color:var(--ink);box-shadow:0 0 0 2px var(--page),0 0 0 5px var(--ink)}
+[data-theme=mac] .dlg button.main:is(:hover,:active){background:var(--ink);color:var(--page)}
+[data-theme=mac] .dlg .btns{gap:18px;padding:4px}
+[data-theme=mac] #view .top{border-bottom:2px solid var(--ink)}
+[data-theme=mac] #view h2{font-size:1.25rem}
+[data-theme=mac] #view .btns{border-top:2px solid var(--ink)}
+
+/* Mac OS 9: ventana del Finder con cabecera gris y lista blanca */
+[data-theme=mac][data-os]{
+  & :is(input,select){border:1px solid var(--edge);box-shadow:var(--sunk);min-height:40px;font-size:1rem;background:var(--raise)}
+  & select{background:var(--face);border-radius:5px;box-shadow:var(--bevel);font:700 .875rem/1 var(--chi)}
+  & :is(input,select):focus-visible{outline:3px solid var(--ring);outline-offset:0}
+  & label{font:700 .8125rem/1.2 var(--chi)}
+  & #gate{background:var(--face)}
+  & :is(.where,.tools){background:var(--face);margin:0 -14px;padding:10px 14px}
+  & .where{margin-top:-14px} & .tools{padding-top:0;border-bottom:1px solid var(--edge)}
+  & :is(#crumbs a,#crumbs span){font:700 .875rem/1.2 var(--chi)}
+  & #crumbs a{color:light-dark(#339,#b9b9ff)}
+  & #msg:not(:empty){padding:0 2px}
+  & .files>li{border-top:1px solid var(--line)} & .files>li:first-child{border-top:0}
+  & .files .open b{font:700 .875rem/1.35 var(--chi)}
+  & .files .sel{background:var(--pick);color:var(--ink)}
+  & .files .sel .muted{color:var(--ink)}
+  & .files .pick input{width:20px;height:20px;min-height:0;border:1px solid var(--edge);background:linear-gradient(135deg,#ccc,#fff);box-shadow:-1px -1px 0 var(--lo),1px 1px 0 var(--hi)}
+  & .files .pick input:checked{border-color:var(--edge);box-shadow:-1px -1px 0 var(--lo),1px 1px 0 var(--hi);
+    background:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'><path d='M2 5l2.2 2.6L8.4 1.8' fill='none' stroke='black' stroke-width='1.7'/></svg>") 50%/86% no-repeat,linear-gradient(135deg,#ccc,#fff)}
+  & .files.grid>li{border:1px solid transparent!important}
+  & .files.grid .open{text-align:center}
+  & #bar{margin:16px -14px -14px;padding:12px 14px calc(12px + env(safe-area-inset-bottom));background:var(--face);border-top:1px solid var(--edge);box-shadow:inset 0 1px 0 var(--hi)}
+  & #bar p{font:700 .875rem/1.3 var(--chi)}
+  & progress{appearance:none;height:14px;border:1px solid var(--edge);background:var(--well)}
+  & progress::-webkit-progress-bar{background:var(--well)}
+  & progress::-webkit-progress-value{background:linear-gradient(#3d3d76,#7a7aec 22%,#e7e7ff 40%,#7a7aec 70%,#434382)}
+  & #drop{border-color:var(--ring)}
+  & .dlg{border:1px solid var(--edge);background:var(--face);padding:0;box-shadow:var(--bevel),inset 0 0 0 4px var(--frame),1px 1px 0 #000,4px 4px 10px rgb(0 0 0/.45)}
+  & .dlg form{border:0;padding:24px 22px 20px}
+  & .dlg h2{font:700 .9375rem/1.35 var(--chi)}
+  & main h2{padding:0 4px}
+  & .dlg button.main{border-color:var(--edge);background:var(--face);color:var(--ink);box-shadow:inset 2px 2px 0 var(--hi),inset -1px -1px 0 var(--lo),0 0 0 2px var(--face),0 0 0 3px var(--edge)}
+  & .dlg button.main:active{background:var(--press);color:#fff}
+  & #view .top,& #view .btns{background:var(--face);border-color:var(--edge);border-width:1px;box-shadow:inset 0 1px 0 var(--hi)}
+  & #view h2{font:700 .9375rem/1.3 var(--chi)}
+}
+
+/* Aqua: Finder de Mac OS X */
+[data-theme=mac][data-os=x]{
+  & :is(input,select){border-color:var(--edge);box-shadow:inset 0 1px 3px rgb(0 0 0/.25)}
+  & #q{border-radius:20px;padding:0 16px}
+  & select{border-radius:20px;background:var(--clear);box-shadow:var(--gel);font-weight:400;font-size:.8125rem}
+  & label{font-weight:400}
+  & #gate{background:var(--pin)}
+  & :is(.where,.tools,#bar,#view .top,#view .btns){background:var(--pin)}
+  & :is(.where,.tools){margin-left:-20px;margin-right:-20px;padding-left:20px;padding-right:20px}
+  & .tools{border-bottom-color:var(--edge)}
+  & :is(#crumbs a,#crumbs span,.files .open b){font-weight:400}
+  & #crumbs a{color:light-dark(#1d5fb8,#8fc3ff)}
+  & .files .pick input{border-color:#8d8d94;border-radius:4px;background:linear-gradient(#d9d9de,#fff);box-shadow:0 1px 1px rgb(0 0 0/.2)}
+  & .files .pick input:checked{border-color:#2c5f9f;box-shadow:0 1px 1px rgb(0 0 0/.2);
+    background:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'><path d='M2 5l2.2 2.6L8.4 1.8' fill='none' stroke='black' stroke-width='1.7'/></svg>") 50%/86% no-repeat,linear-gradient(#66aef5,#cdeeff)}
+  & .files.grid>li,& .files.grid .th img{border-radius:6px}
+  & #bar{margin:16px -20px -20px;padding-left:20px;padding-right:20px;border-radius:0 0 5px 5px}
+  & progress{border-radius:7px;overflow:hidden}
+  & progress::-webkit-progress-value{background:linear-gradient(rgb(255 255 255/.75),rgb(255 255 255/.25) 45%,transparent 46%),linear-gradient(#296fc5,#2f7fe0 50%,#a0c8f3)}
+  & .dlg{border:0;border-radius:9px;background:var(--pin);box-shadow:0 0 0 1px rgb(0 0 0/.3),0 14px 40px rgb(0 0 0/.5)}
+  & .dlg button.main{border-color:#2c5f9f;background:var(--blue);color:light-dark(#000,#fff);box-shadow:var(--gel)}
+  & .dlg button.main:active{background:var(--blue);filter:brightness(.8)}
+}
+</style>
+</head>
+<body>
+<nav id="menu" aria-label="Secciones">
+  <span id="logo"></span><a href="/">Monitor</a>
+</nav>
+<main class="pad">
+  <section id="gate" hidden aria-labelledby="gate-t">
+    <h2><span id="gate-t"></span></h2>
+    <form id="gate-f">
+      <p id="gate-p"></p>
+      <input type="text" autocomplete="username" value="mac-monitor" hidden>
+      <label for="pw">Contraseña</label>
+      <input id="pw" type="password" required minlength="8" maxlength="200">
+      <label for="pw2" id="pw2-l">Repítela</label>
+      <input id="pw2" type="password" autocomplete="new-password" maxlength="200">
+      <div class="btns"><button id="gate-b"></button></div>
+      <p class="msg err" id="gate-m" role="alert"></p>
+    </form>
+  </section>
+
+  <section id="fs" hidden aria-labelledby="fs-t">
+    <h2><span id="fs-t">Archivos</span></h2>
+    <div class="where"><nav id="crumbs" aria-label="Ruta"></nav><button id="cpath" type="button" hidden>Copiar ruta</button></div>
+    <div class="tools" id="tools">
+      <button id="up" type="button">Subir archivos</button><button id="new" type="button">Nueva carpeta</button>
+      <input id="q" type="search" placeholder="Buscar en esta carpeta" aria-label="Buscar en esta carpeta y sus subcarpetas" enterkeyhint="search">
+      <select id="sort" aria-label="Ordenar por"><option value="n">Por nombre</option><option value="m">Más recientes</option><option value="s">Más grandes</option></select>
+      <button id="grid" type="button"></button>
+    </div>
+    <p class="msg" id="msg" role="status"></p>
+    <ul class="files" id="list"></ul>
+    <div class="btns" id="acc" style="margin-top:20px"><button id="chg" type="button">Cambiar contraseña</button><button id="out" type="button">Cerrar sesión</button></div>
+    <div id="bar" hidden></div>
+  </section>
+</main>
+<input type="file" id="pickf" multiple hidden>
+<div id="drop" hidden>Suelta para subir aquí</div>
+
+<dialog class="dlg" id="dlg" aria-labelledby="dlg-t"><form method="dialog" id="dlg-f">
+  <h2 id="dlg-t"></h2><p id="dlg-p"></p><div id="dlg-in" style="display:grid;gap:12px"></div>
+  <div class="btns"><button value="no" type="button" id="dlg-n">Cancelar</button><button value="si" class="main" id="dlg-y"></button></div>
+</form></dialog>
+<dialog id="view" aria-labelledby="view-t">
+  <div class="top"><h2 id="view-t"></h2><button type="button" id="view-x">Cerrar</button></div>
+  <div id="stage"></div>
+  <div class="btns" id="view-b"></div>
+</dialog>
+
+<script>
+/*COMUN*/
+
+const F = '/api/files/', enc = encodeURIComponent;
+const post = (n, body) => files(n, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)});
+const size = b => b == null ? '' : b < 1000 ? b + ' bytes' : b < 1e6 ? nf(b / 1e3) + ' KB' : b < 1e9 ? nf(b / 1e6, b < 1e7 ? 1 : 0) + ' MB' : nf(b / 1e9, 1) + ' GB';
+const when = t => new Date(t * 1000).toLocaleDateString('es', {day: 'numeric', month: 'short', year: 'numeric'});
+const num = (n, one, many) => n + ' ' + (n === 1 ? one : many);
+const pref = (k, v) => { try{ if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); }catch(e){ return null; } };
+async function files(n, opt){
+  try{ return await api(F + n, {signal: AbortSignal.timeout(30000), ...opt}); }
+  catch(e){
+    if (e.status === 401){ gate(true); throw new Error('la sesión ha terminado; vuelve a entrar'); }
+    if (e.name === 'TimeoutError') throw new Error('el Mac no responde. Mira si en su pantalla hay una pregunta de permiso');
+    if (!e.status) throw new Error('no hay conexión con el Mac');
+    throw e;
+  }
+}
+
+/* ---- iconos ---- */
+const PIX = {
+  folder: ['................', '..#####.........', '.#.....#........', '#.......#######.', '#..............#', '#..............#', '#..............#', '#..............#', '#..............#', '#..............#', '#..............#', '#..............#', '.##############.', '................'],
+  file: ['..########....', '..#......##...', '..#......#.#..', '..#......####.', '..#.........#.', '..#..#####..#.', '..#.........#.', '..#..#####..#.', '..#.........#.', '..#..#####..#.', '..#.........#.', '..#.........#.', '..###########.', '..............']};
+const DRIVE = ['................', '................', '.##############.', '#..............#', '#..............#', '#..............#', '################', '#..............#', '#.##...........#', '#..............#', '.##############.', '................'];
+const TINT = {folder: ['#a9a9f5', [['#d4d4ff', 1, 5, 14, 1], ['#8080d8', 1, 11, 14, 1]]], file: ['#ffffff', []], drive: ['#d2d2d2', [['#f6f6f6', 1, 3, 14, 1], ['#33bb44', 13, 8, 1, 1]]]};
+const icon = k => { const t = k === 'drive' ? DRIVE : PIX[k] || PIX.file; return art(t, ...(TINT[k] || TINT.file), TINT[k] ? k : 'file'); };
+
+/* ---- diálogo: confirma o pide datos ---- */
+function dialog(title, text, yes, {fields = [], bad = false} = {}){
+  return new Promise(done => {
+    const d = $('dlg');
+    $('dlg-t').textContent = title; $('dlg-p').textContent = text || ''; $('dlg-p').hidden = !text;
+    $('dlg-y').textContent = yes; $('dlg-y').classList.toggle('bad', bad);
+    const ins = fields.map(f => { const i = el('input'); Object.assign(i, {type: 'text', required: true, ...f}); i.setAttribute('aria-label', f.label); if (!f.value) i.placeholder = f.label; return i; });
+    $('dlg-in').replaceChildren(...ins);
+    d.returnValue = 'no';
+    d.onclose = () => { done(d.returnValue === 'si' ? ins.map(i => i.value) : null); };
+    d.showModal();
+    if (ins[0]){
+      ins[0].focus();
+      const dot = fields[0].stem ? ins[0].value.lastIndexOf('.') : -1;
+      ins[0].setSelectionRange(0, dot > 0 ? dot : ins[0].value.length);
+    } else $('dlg-n').focus();
+  });
+}
+$('dlg-n').addEventListener('click', () => $('dlg').close('no'));
+
+/* ---- entrar ---- */
+let making = false;
+function gate(configured){
+  making = !configured;
+  for (const id of ['view', 'dlg']) if ($(id).open) $(id).close();
+  $('stage').replaceChildren(); $('list').replaceChildren(); items = []; sel.clear();
+  $('fs').hidden = true; $('gate').hidden = false;
+  $('gate-t').textContent = making ? 'Crea tu contraseña' : 'Entrar';
+  $('gate-p').textContent = making ? 'Protegerá los archivos del Mac en todos tus dispositivos. Usa al menos 8 caracteres.' : 'Escribe la contraseña de los archivos.';
+  $('gate-b').textContent = making ? 'Crear y entrar' : 'Entrar';
+  $('pw').autocomplete = making ? 'new-password' : 'current-password';
+  $('pw2').hidden = $('pw2-l').hidden = !making; $('pw2').required = making;
+  $('pw').value = $('pw2').value = ''; $('gate-m').textContent = '';
+}
+$('gate-f').addEventListener('submit', async e => {
+  e.preventDefault();
+  const m = $('gate-m'); m.textContent = '';
+  if (making && $('pw').value !== $('pw2').value){ m.textContent = 'Las dos contraseñas no coinciden.'; return; }
+  $('gate-b').disabled = true;
+  try{ await post(making ? 'setup' : 'login', {password: $('pw').value}); $('pw').value = $('pw2').value = ''; enter(); }
+  catch(x){ m.textContent = 'No se pudo: ' + x.message + '.'; if (x.status === 409) start(); }
+  $('gate-b').disabled = false;
+});
+function enter(){ $('gate').hidden = true; $('fs').hidden = false; go(); }
+
+/* ---- navegar ---- */
+let real = '', cwd = '', roots = [], items = [], found = null, writable = false, seq = 0, clip = null, job = null, ups = null;
+const sel = new Set();
+const hashPath = () => { try{ return decodeURIComponent(location.hash.slice(1)); }catch(e){ return ''; } };
+const pathOf = x => (found && x.in ? cwd + '/' + x.in : cwd) + '/' + x.n;
+const say = (t, err) => { $('msg').textContent = t || ''; $('msg').classList.toggle('err', !!err); };
+async function go(keep){
+  const n = ++seq, path = hashPath();
+  if (path !== cwd || !keep) sel.clear();
+  cwd = path; found = null; $('q').value = '';
+  if (!keep) say('Abriendo…');
+  try{
+    if (!roots.length || !cwd) roots = (await files('roots')).roots;
+    const d = cwd ? await files('list?p=' + enc(cwd)) : {items: [], writable: false};
+    if (n !== seq) return;
+    real = d.path || ''; items = d.items; writable = d.writable;
+    for (const p of [...sel]) if (!items.some(x => pathOf(x) === p)) sel.delete(p);
+    if (!keep) say(d.cut ? 'Esta carpeta tiene muchísimos elementos: solo se muestran los primeros 5000.' : '');
+  }catch(e){ if (n !== seq) return; real = ''; items = []; writable = false; say('No se pudo abrir: ' + e.message + '.', true); }
+  render();
+}
+addEventListener('hashchange', () => { if (!$('fs').hidden) go(); });
+function crumbs(){
+  const parts = cwd.split('/').filter(Boolean), out = [];
+  const link = (t, h) => { const a = el('a', '', t); a.href = '#' + enc(h); return a; };
+  if (parts.length) out.push(link('Inicio', '')); else out.push(el('span', '', 'Carpetas y discos'));
+  parts.forEach((p, i) => {
+    const t = i ? p : (roots.find(r => r.id === p) || {name: p.replace(/^vol:/, '')}).name;
+    out.push(i < parts.length - 1 ? link(t, parts.slice(0, i + 1).join('/')) : el('span', '', t));
+  });
+  $('crumbs').replaceChildren(...out);
+  $('fs-t').textContent = parts.length ? out[out.length - 1].textContent : 'Archivos';
+}
+const cmp = new Intl.Collator('es', {numeric: true, sensitivity: 'base'}).compare;
+function sorted(){
+  const k = $('sort').value;
+  return [...(found || items)].sort((a, b) => b.d - a.d || (k === 'm' ? b.m - a.m : k === 's' ? (b.s || 0) - (a.s || 0) : 0) || cmp(a.n, b.n));
+}
+function render(){
+  crumbs();
+  const top = !cwd, grid = pref('cuadricula') === '1', ul = $('list');
+  $('cpath').hidden = !real; $('tools').hidden = top; $('acc').hidden = !top;
+  $('up').disabled = $('new').disabled = !writable;
+  $('grid').textContent = grid ? 'Ver lista' : 'Ver miniaturas';
+  ul.className = 'files' + (top ? ' roots' : grid ? ' grid' : '');
+  if (top) ul.replaceChildren(...roots.map(r => {
+    const li = el('li', 'folder'), th = el('span', 'th'), a = el('a', 'open', el('b', '', r.name), el('span', 'muted', gb(r.free) + ' libres de ' + gb(r.total)));
+    th.innerHTML = icon(r.id.startsWith('vol:') ? 'drive' : 'folder'); a.href = '#' + enc(r.id);
+    li.append(th, a); return li;
+  }));
+  else {
+    const list = sorted();
+    ul.replaceChildren(...list.map(x => row(x, list, grid)));
+    if (!list.length && !$('msg').textContent) say(found ? 'No hay nada con ese nombre.' : 'Esta carpeta está vacía.');
+  }
+  bar();
+}
+function row(x, list, grid){
+  const p = pathOf(x), li = el('li', x.d ? 'folder' : ''), th = el('span', 'th');
+  const c = el('input'); c.type = 'checkbox'; c.checked = sel.has(p); c.setAttribute('aria-label', 'Elegir ' + x.n);
+  c.addEventListener('change', () => { c.checked ? sel.add(p) : sel.delete(p); li.classList.toggle('sel', c.checked); bar(); });
+  li.classList.toggle('sel', c.checked);
+  const pic = () => { th.innerHTML = icon(x.d ? 'folder' : 'file'); };
+  if (['image', 'video', 'pdf'].includes(x.k)){
+    const i = el('img'); i.alt = ''; i.loading = 'lazy'; i.decoding = 'async'; i.onerror = pic;
+    i.src = F + 'thumb?p=' + enc(p) + '&v=' + x.m; th.append(i);
+  } else pic();
+  const o = el(x.d ? 'a' : 'button', 'open', el('b', '', x.n), el('span', 'muted', [x.d ? '' : size(x.s), when(x.m), found && x.in ? 'en ' + x.in : ''].filter(Boolean).join(', ')));
+  if (x.d) o.href = '#' + enc(p); else { o.type = 'button'; o.addEventListener('click', () => view(x, list)); }
+  li.append(el('label', 'pick', c), th, o);
+  return li;
+}
+// Ruta real en el Mac, para pegarla en Terminal o en «Ir a la carpeta» del Finder.
+$('cpath').addEventListener('click', async () => {
+  const b = $('cpath'), path = real;
+  try{ await navigator.clipboard.writeText(path); b.textContent = 'Copiada'; }
+  catch(e){ await dialog('Ruta de esta carpeta', 'El navegador no deja copiarla sola: cópiala desde aquí.', 'Hecho', {fields: [{label: 'Ruta', value: path, readOnly: true}]}); return; }
+  setTimeout(() => { b.textContent = 'Copiar ruta'; }, 1800);
+});
+$('sort').value = pref('orden') || 'n';
+if (!$('sort').value) $('sort').value = 'n';
+$('sort').addEventListener('change', () => { pref('orden', $('sort').value); render(); });
+$('grid').addEventListener('click', () => { pref('cuadricula', pref('cuadricula') === '1' ? '0' : '1'); render(); });
+let qT = 0;
+$('q').addEventListener('input', () => { clearTimeout(qT); qT = setTimeout(find, 450); });
+async function find(){
+  const q = $('q').value.trim(), n = ++seq;
+  sel.clear();
+  if (q.length < 2){ found = null; say(''); render(); return; }
+  say('Buscando…');
+  try{
+    const d = await files('search?p=' + enc(cwd) + '&q=' + enc(q));
+    if (n !== seq) return;
+    found = d.items; say(d.cut ? 'Hay más resultados: afina la búsqueda.' : found.length ? num(found.length, 'resultado', 'resultados') : ''); render();
+  }catch(e){ if (n === seq) say('No se pudo buscar: ' + e.message + '.', true); }
+}
+
+/* ---- barra de acciones ---- */
+function button(t, fn, cls){ const b = el('button', cls || '', t); b.type = 'button'; b.addEventListener('click', fn); return b; }
+function bar(){
+  const b = $('bar'), n = sel.size, kids = [];
+  if (ups){
+    const pr = el('progress'); pr.max = 1; pr.value = ups.part; pr.id = 'upp';
+    kids.push(el('p', '', ups.text), pr, button('Cancelar', () => ups.cancel()));
+  } else if (job){
+    const pr = el('progress'); pr.max = job.total; if (job.total > 1) pr.value = job.done;
+    kids.push(el('p', '', {copy: 'Copiando ', move: 'Moviendo ', trash: 'Enviando a la Papelera '}[job.action] + job.current + (job.total > 1 ? ` (${Math.min(job.done + 1, job.total)} de ${job.total})` : '')), pr,
+      button('Cancelar', () => post('cancel', {id: job.id}).catch(() => {})));
+  } else if (clip){
+    const put = button((clip.action === 'copy' ? 'Copiar' : 'Mover') + ' aquí', () => { const c = clip; clip = null; run(c.action, c.items, cwd); });
+    put.disabled = !writable;
+    kids.push(el('p', '', num(clip.items.length, 'elemento', 'elementos') + ': abre la carpeta de destino'), put, button('Cancelar', () => { clip = null; bar(); }));
+  } else if (n){
+    const all = [...sel], one = n === 1 && (found || items).find(x => pathOf(x) === all[0]);
+    const head = el('div', 'head', el('p', '', num(n, 'elegido', 'elegidos')));
+    if (n < (found || items).length) head.append(button('Todos', () => { (found || items).forEach(x => sel.add(pathOf(x))); render(); }));
+    head.append(button('Ninguno', () => { sel.clear(); render(); }));
+    kids.push(head, button('Descargar', () => download(all, one)),
+      button('Copiar', () => { clip = {action: 'copy', items: all}; sel.clear(); render(); }),
+      button('Mover', () => { clip = {action: 'move', items: all}; sel.clear(); render(); }));
+    if (one) kids.push(button('Renombrar', () => rename(one)));
+    if (one && one.d) kids.push(button('Tamaño', async () => {
+      say('Calculando el tamaño…');
+      try{ say(one.n + ' ocupa ' + size((await files('size?p=' + enc(all[0]))).bytes)); }catch(e){ say('No se pudo calcular: ' + e.message + '.', true); }
+    }));
+    kids.push(button('Borrar', async () => {
+      if (await dialog('¿Borrar ' + (one ? one.n : num(n, 'elemento', 'elementos')) + '?', 'Irá a la Papelera del Mac. Podrás recuperarlo desde allí.', 'Borrar', {bad: true})) run('trash', all);
+    }));
+  }
+  b.hidden = !kids.length; b.replaceChildren(...kids);
+}
+async function run(action, list, dest){
+  sel.clear();
+  try{
+    job = await post('do', {action, items: list, dest});
+    while (job.state === 'run'){
+      bar(); await new Promise(r => setTimeout(r, 700));
+      try{ job = await files('job?id=' + job.id); }catch(e){ if (e.status) throw e; if ($('fs').hidden) throw e; }
+    }
+    const verb = {copy: ['copiado', 'copiados'], move: ['movido', 'movidos'], trash: ['enviado a la Papelera', 'enviados a la Papelera']}[action];
+    const ok = job.done ? num(job.done, 'elemento ' + verb[0], 'elementos ' + verb[1]) + '. ' : '';
+    say(job.state === 'cancel' ? ok + 'Cancelado.' : ok + (job.errors.length ? 'No se pudo con: ' + job.errors.slice(0, 3).join('; ') + (job.errors.length > 3 ? '…' : '.') : ''), job.errors.length > 0 && job.state !== 'cancel');
+  }catch(e){ say('No se pudo: ' + e.message + '.', true); }
+  job = null;
+  if (!$('fs').hidden) await go(true);
+}
+async function rename(x){
+  const v = await dialog('Nuevo nombre', '', 'Renombrar', {fields: [{label: 'Nombre', value: x.n, maxLength: 240, stem: !x.d}]});
+  if (!v || v[0].trim() === x.n) return;
+  try{ await post('rename', {p: pathOf(x), name: v[0]}); say('Renombrado.'); sel.clear(); await go(true); }
+  catch(e){ say('No se pudo renombrar: ' + e.message + '.', true); }
+}
+$('new').addEventListener('click', async () => {
+  const v = await dialog('Nueva carpeta', '', 'Crear', {fields: [{label: 'Nombre', value: 'Carpeta nueva', maxLength: 240}]});
+  if (!v) return;
+  try{ await post('mkdir', {p: cwd, name: v[0]}); say('Carpeta creada.'); await go(true); }
+  catch(e){ say('No se pudo crear: ' + e.message + '.', true); }
+});
+function save(url, name){ const a = el('a'); a.href = url; a.download = name || ''; document.body.append(a); a.click(); a.remove(); }
+function download(list, one){
+  if (one && !one.d) save(F + 'get?dl=1&p=' + enc(list[0]), one.n);
+  else save(F + 'zip?' + list.map(p => 'p=' + enc(p)).join('&'), (one ? one.n : 'Archivos') + '.zip');
+}
+
+/* ---- subir ---- */
+$('up').addEventListener('click', () => $('pickf').click());
+$('pickf').addEventListener('change', () => { const l = [...$('pickf').files]; $('pickf').value = ''; send(l); });
+async function send(list){
+  if (!list.length || ups) return;
+  const dest = cwd, total = list.reduce((a, f) => a + f.size, 0) || 1, errs = [];
+  let before = 0, ok = 0, stop = false, xhr = null;
+  ups = {part: 0, text: '', cancel(){ stop = true; if (xhr) xhr.abort(); }};
+  for (const [i, f] of list.entries()){
+    if (stop) break;
+    ups.text = 'Subiendo ' + f.name + (list.length > 1 ? ` (${i + 1} de ${list.length})` : ''); ups.part = before / total; bar();
+    try{
+      await new Promise((yes, no) => {
+        xhr = new XMLHttpRequest();
+        xhr.open('PUT', F + 'upload?p=' + enc(dest) + '&name=' + enc(f.name) + '&m=' + Math.floor(f.lastModified / 1000));
+        xhr.setRequestHeader('X-Archivos', '1'); xhr.setRequestHeader('Content-Type', 'application/octet-stream');
+        xhr.upload.onprogress = e => { ups.part = (before + e.loaded) / total; const p = $('upp'); if (p) p.value = ups.part; };
+        xhr.onload = () => { if (xhr.status === 200) return yes(); let m = 'error ' + xhr.status; try{ m = JSON.parse(xhr.responseText).error; }catch(e){} no(new Error(m)); };
+        xhr.onerror = () => no(new Error('se cortó la conexión')); xhr.onabort = () => no(new Error('cancelado'));
+        xhr.send(f);
+      });
+      ok++;
+    }catch(e){ if (!stop) errs.push(f.name + ': ' + e.message); }
+    before += f.size;
+  }
+  ups = null;
+  say((ok ? num(ok, 'archivo subido', 'archivos subidos') + '. ' : '') + (stop ? 'Cancelado.' : errs.length ? 'No se pudo con: ' + errs.slice(0, 3).join('; ') + '.' : ''), errs.length > 0);
+  if (!$('fs').hidden) await go(true);
+}
+let drags = 0;
+const canDrop = e => !$('fs').hidden && writable && !ups && e.dataTransfer && [...e.dataTransfer.types].includes('Files');
+addEventListener('dragenter', e => { if (canDrop(e)){ drags++; $('drop').hidden = false; } });
+addEventListener('dragleave', () => { if (drags && !--drags) $('drop').hidden = true; });
+addEventListener('dragover', e => { if ([...e.dataTransfer.types].includes('Files')) e.preventDefault(); });
+addEventListener('drop', e => {
+  if (![...e.dataTransfer.types].includes('Files')) return;
+  e.preventDefault(); drags = 0; $('drop').hidden = true;
+  if (canDrop(e)) send([...e.dataTransfer.items].filter(i => { const w = i.webkitGetAsEntry && i.webkitGetAsEntry(); return !w || w.isFile; }).map(i => i.getAsFile()).filter(Boolean));
+});
+
+/* ---- ver ---- */
+let shownX = null;
+async function view(x, list){
+  const p = pathOf(x), src = F + 'get?p=' + enc(p), st = $('stage'), only = list.filter(y => !y.d), at = only.indexOf(x);
+  shownX = x; $('view-t').textContent = x.n;
+  const note = t => el('p', 'muted', t), touch = navigator.maxTouchPoints > 1;
+  let body;
+  if (x.k === 'image'){
+    body = el('img'); body.alt = x.n;
+    // HEIC y TIFF no los abre cualquier navegador: se enseña una copia en JPEG.
+    body.src = /\.(heic|heif|tiff?)$/i.test(x.n) ? F + 'thumb?s=1600&v=' + x.m + '&p=' + enc(p) : src;
+    body.onerror = () => { if (shownX === x) st.replaceChildren(note('No se puede mostrar. Descárgalo para abrirlo.')); };
+  } else if (x.k === 'video' || x.k === 'audio'){
+    body = el(x.k); body.controls = true; body.playsInline = true; body.preload = 'metadata'; body.src = src;
+    body.onerror = () => { if (shownX === x) st.replaceChildren(note('El navegador no puede reproducirlo. Descárgalo para abrirlo.')); };
+  } else if (x.k === 'pdf' && !touch){ body = el('iframe'); body.title = x.n; body.src = src; }
+  else if (x.k === 'pdf'){ body = el('img'); body.alt = 'Primera página de ' + x.n; body.src = F + 'thumb?s=1600&v=' + x.m + '&p=' + enc(p); body.onerror = () => st.replaceChildren(note('Descárgalo para abrirlo.')); }
+  else body = note(x.k === 'text' ? 'Abriendo…' : 'Este tipo de archivo no se puede ver aquí. Descárgalo para abrirlo.');
+  st.replaceChildren(body);
+  const step = d => { const y = only[at + d], b = button(d < 0 ? 'Anterior' : 'Siguiente', () => view(y, list)); b.disabled = !y; return b; };
+  const kids = [step(-1), step(1), button('Descargar', () => save(src + '&dl=1', x.n))];
+  if (navigator.canShare && x.s < 200e6) kids.push(share(x, src));
+  $('view-b').replaceChildren(...kids);
+  if (!$('view').open) $('view').showModal();
+  if (x.k === 'text') try{
+    const d = await files('text?p=' + enc(p));
+    if (shownX === x) st.replaceChildren(el('pre', '', d.text + (d.cut ? '\n\n… (es más largo; descárgalo para verlo entero)' : '')));
+  }catch(e){ if (shownX === x) st.replaceChildren(note('No se pudo abrir: ' + e.message + '.')); }
+}
+// Compartir (guardar en Fotos o Archivos del iPhone). Primero hay que traer el
+// archivo; si tarda, el navegador exige un segundo toque.
+function share(x, src){
+  let file = null;
+  const b = button('Compartir', async () => {
+    try{
+      if (!file){
+        b.disabled = true; b.textContent = 'Preparando…';
+        const r = await fetch(src); if (!r.ok) throw new Error();
+        const z = await r.blob(); file = new File([z], x.n, {type: z.type});
+        b.disabled = false; b.textContent = 'Compartir';
+      }
+      if (!navigator.canShare({files: [file]})){ b.disabled = true; b.textContent = 'No se puede compartir'; return; }
+      await navigator.share({files: [file]});
+    }catch(e){
+      b.disabled = false;
+      if (e.name === 'NotAllowedError') b.textContent = 'Compartir ahora';
+      else if (e.name !== 'AbortError') b.textContent = 'No se pudo; reintentar';
+    }
+  });
+  return b;
+}
+$('view-x').addEventListener('click', () => $('view').close());
+$('view').addEventListener('close', () => { shownX = null; $('stage').replaceChildren(); });
+$('view').addEventListener('keydown', e => {
+  if (/^(VIDEO|AUDIO)$/.test(e.target.tagName)) return;
+  const b = {ArrowLeft: 0, ArrowRight: 1}[e.key]; if (b != null) $('view-b').children[b].click();
+});
+
+/* ---- cuenta ---- */
+$('out').addEventListener('click', async () => { try{ await post('logout', {}); }catch(e){} start(); });
+$('chg').addEventListener('click', async () => {
+  const v = await dialog('Cambiar contraseña', 'Se cerrará la sesión en tus otros dispositivos.', 'Cambiar', {fields: [
+    {label: 'Contraseña actual', type: 'password', autocomplete: 'current-password'}, {label: 'Contraseña nueva', type: 'password', minLength: 8, maxLength: 200, autocomplete: 'new-password'}, {label: 'Repite la nueva', type: 'password', autocomplete: 'new-password'}]});
+  if (!v) return;
+  if (v[1] !== v[2]){ say('Las dos contraseñas nuevas no coinciden.', true); return; }
+  try{ await post('password', {old: v[0], password: v[1]}); say('Contraseña cambiada.'); }catch(e){ say('No se pudo cambiar: ' + e.message + '.', true); }
+});
+async function start(){
+  try{ const s = await files('session'); s.logged ? enter() : gate(s.configured); }
+  catch(e){ $('gate').hidden = false; gate(true); $('gate-m').textContent = 'No se pudo conectar: ' + e.message + '.'; }
+}
+start();
+</script>
+</body>
+</html>

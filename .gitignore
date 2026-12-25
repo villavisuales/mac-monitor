@@ -1,0 +1,9 @@
+# Datos y claves de cada Mac: nunca se suben
+alerts.json
+archivos.json
+avisos.json
+history.db*
+*.log
+.venv/
+__pycache__/
+.DS_Store

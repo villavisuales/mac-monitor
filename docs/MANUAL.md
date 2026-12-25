@@ -33,7 +33,7 @@ consola de Tailscale (DNS). El monitor pone su página en la dirección HTTPS de
 si ese Mac ya usa `tailscale serve` para otra cosa, lo sustituiría.
 
 Para actualizar una instalación, repite el paso 2: conserva los ajustes, la contraseña y el historial.
-Para quitarla: `launchctl bootout gui/$(id -u)/com.jesusvilla.monitordash`,
+Para quitarla: `launchctl bootout gui/$(id -u)/com.villavisuales.monitordash`,
 `tailscale serve --https=443 off`, y borra el plist y la carpeta.
 
 ## Aspecto
@@ -44,15 +44,15 @@ Cada dispositivo recuerda el suyo; claro u oscuro sigue al sistema.
 
 ## Servicio (launchd)
 
-Etiqueta: `com.jesusvilla.monitordash` (usuario, arranca con el Mac).
+Etiqueta: `com.villavisuales.monitordash` (usuario, arranca con el Mac).
 
 ```sh
 # reiniciar tras editar server.py / index.html
-launchctl kickstart -k gui/$(id -u)/com.jesusvilla.monitordash
+launchctl kickstart -k gui/$(id -u)/com.villavisuales.monitordash
 
 # detener / arrancar
-launchctl bootout gui/$(id -u)/com.jesusvilla.monitordash
-launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.jesusvilla.monitordash.plist
+launchctl bootout gui/$(id -u)/com.villavisuales.monitordash
+launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.villavisuales.monitordash.plist
 
 # log
 tail -f ~/Library/Logs/monitordash.log

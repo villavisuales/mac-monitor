@@ -6,7 +6,7 @@
 set -eu
 SRC=$(cd "$(dirname "$0")" && pwd -P)
 DEST=${MONITORDASH_DIR:-$HOME/monitordash}
-LABEL=com.jesusvilla.monitordash
+LABEL=com.villavisuales.monitordash
 PLIST="$HOME/Library/LaunchAgents/$LABEL.plist"
 
 [ "$(uname)" = Darwin ] || { echo "Solo funciona en macOS."; exit 1; }

@@ -14,6 +14,7 @@ Hice Mac Monitor para vigilar mi Mac desde el iPhone o desde el ordenador, sin i
 - Lista los procesos que más memoria ocupan y guarda gráficas de 5 minutos a 7 días.
 - Muestra los modelos de IA locales de oMLX: cuáles están instalados, cuáles están en RAM y cuál está trabajando. Puedo cargarlos o liberarlos con un botón.
 - Incluye un gestor de archivos con contraseña para subir, descargar, buscar, mover y renombrar archivos. Al borrar, el archivo va a la Papelera.
+- Abre las notas Markdown (`.md`) con formato: títulos, listas, tareas, tablas, código, imágenes y enlaces entre notas.
 - Envía avisos al móvil desde la propia web (Web Push), sin otra app: RAM alta, disco casi lleno y disco externo desconectado.
 
 ## Los tres aspectos

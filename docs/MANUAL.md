@@ -135,10 +135,13 @@ consulta; la clave no se copia ni llega al navegador.
 ## Archivos
 
 En `/archivos` (botón «Archivos» de la portada): navegar, buscar, ver fotos, vídeos,
-PDF y texto, copiar la ruta de la carpeta en el Mac, subir, descargar (carpetas en ZIP), copiar, mover, renombrar y borrar.
+PDF, texto y Markdown, copiar la ruta de la carpeta en el Mac, subir, descargar (carpetas en ZIP), copiar, mover, renombrar y borrar.
 
 - **Qué se ve:** Documentos, Descargas y los discos externos conectados. Se cambia en
   `FOLDERS`, en `archivos.py`. No se ve lo oculto ni los enlaces que salen de ahí.
+- **Markdown:** los `.md` se abren con formato (títulos, listas, tareas, tablas, código, citas,
+  imágenes de la misma carpeta y enlaces entre notas); «Ver texto original» enseña el archivo tal cual.
+  Solo lectura. No ejecuta HTML, y las imágenes de internet salen como enlace.
 - **Contraseña:** se crea la primera vez que se entra. Se guarda solo su hash, en
   `archivos.json`. La sesión dura 30 días por dispositivo; tras 5 fallos hay que esperar
   un minuto. **Si la olvidas,** borra `~/monitordash/archivos.json` en el Mac y crea otra.

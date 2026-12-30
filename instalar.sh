@@ -17,7 +17,7 @@ PY=$(command -v python3 || true)
 mkdir -p "$DEST"
 DEST=$(cd "$DEST" && pwd -P)
 if [ "$SRC" != "$DEST" ]; then
-  for f in server.py archivos.py avisos.py index.html archivos.html sw.js \
+  for f in server.py archivos.py avisos.py index.html archivos.html movimiento.js LICENCIAS.md sw.js \
            icon.png test_server.py instalar.sh README.md; do
     cp "$SRC/$f" "$DEST/$f"
   done

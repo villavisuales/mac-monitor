@@ -3,6 +3,7 @@ Uso: .venv/bin/python -m unittest test_server"""
 import io
 import json
 import os
+import re
 import plistlib
 import sqlite3
 import tempfile
@@ -104,6 +105,23 @@ class Discos(Base):
         con.commit()
         con.close()
         self.assertEqual([v["name"] for v in s.disks_status()["volumes"]], ["SSD"])
+
+    def test_olvidar_un_disco_hasta_que_vuelva(self):
+        self.assertEqual(s.forget_disk("SSD")[0], 409)      # conectado
+        self.vols = set()
+        self.step()
+        self.assertEqual(s.forget_disk("SSD")[0], 200)
+        self.assertEqual(s.forget_disk("SSD")[0], 404)
+        self.w = s.DiskWatcher()                            # y tras reiniciar
+        self.step()
+        self.assertEqual(s.disks_status(), {"volumes": [], "recent": []})
+        self.vols = {"SSD"}
+        self.step()
+        v = s.disks_status()["volumes"][0]
+        self.assertEqual((v["mounted"], v["disconnects"]), (True, 1))
+        self.vols = set()
+        self.step()
+        self.assertEqual(self.sent[-1], "⚠ Desconectado: SSD")
 
     def test_no_avisa_de_imagenes_ni_internos(self):
         self.vols = {"SSD", "Instalador", "Interno"}
@@ -291,6 +309,65 @@ class Modelos(Base):
         with mock.patch.object(s, "OMLX_SETTINGS", "/no/existe"):
             self.assertEqual(s.unload_model("a")[0], 502)
             self.assertEqual(s.load_model("a")[0], 502)
+
+
+class Cache(Base):
+    def setUp(self):
+        super().setUp()
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root = os.path.join(tmp.name, "cache")
+        for name in ("0/a.safetensors", "_gdn_sidecars/x/b.safetensors",
+                     "0/otro.txt", "vision_features/0/c.safetensors"):
+            path = os.path.join(self.root, name)
+            os.makedirs(os.path.dirname(path), exist_ok=True)
+            with open(path, "wb") as f:
+                f.write(b"12345")
+        cfg = os.path.join(tmp.name, "settings.json")
+        with open(cfg, "w", encoding="utf-8") as f:
+            json.dump({"cache": {"ssd_cache_dir": self.root}}, f)
+        for p in (mock.patch.object(s, "OMLX_SETTINGS", cfg),
+                  mock.patch.dict(s._cache_seen, ts=0.0, info=None)):
+            p.start()
+            self.addCleanup(p.stop)
+
+    def fake(self, calls, active=0, fail=None):
+        def omlx(path, method="GET", timeout=None):
+            if method == "GET":
+                return {"active_models": {"total_active_requests": active,
+                                          "total_waiting_requests": 0}}
+            calls.append(path)
+            if fail:
+                raise fail
+            os.remove(os.path.join(self.root, "0/a.safetensors"))
+            return {"status": "ok"}
+        return mock.patch.object(s, "_omlx", omlx)
+
+    def test_mide_solo_lo_que_se_borra_y_dice_lo_liberado(self):
+        calls = []
+        self.assertEqual(s.cache_info()["bytes"], 10)
+        with self.fake(calls):
+            self.assertEqual(s.clear_cache(),
+                             (200, {"ok": True, "pending": False, "freed": 5}))
+        self.assertEqual(calls, ["/admin/api/ssd-cache/clear"])
+        self.assertEqual(s.cache_info()["bytes"], 5)
+
+    def test_no_borra_si_trabaja_o_falta_el_disco(self):
+        calls = []
+        with self.fake(calls, active=1):
+            self.assertEqual(s.clear_cache()[0], 409)
+        with self.fake(calls), mock.patch.object(
+                s, "_cache_dir", lambda: "/Volumes/no-existe/cache"):
+            self.assertEqual(s.clear_cache()[0], 502)
+            self.assertIsNone(s.cache_info())
+        self.assertEqual(calls, [])
+
+    def test_errores_de_omlx(self):
+        with self.fake([], fail=TimeoutError()):
+            self.assertEqual(s.clear_cache(),
+                             (200, {"ok": True, "pending": True}))
+        with self.fake([], fail=urllib.error.HTTPError("", 503, "", {}, None)):
+            self.assertEqual(s.clear_cache()[0], 502)
 
 
 
@@ -554,6 +631,30 @@ class Archivos(Base):
             archivos.upload("t", "b.bin", 100, io.BytesIO(b"corto"))
         self.assertFalse(any("b.bin" in n or n.startswith(".monitordash")
                              for n in os.listdir(self.base)))
+
+
+
+class Paginas(unittest.TestCase):
+    def get(self, path):
+        h = s.Handler.__new__(s.Handler)
+        h.path, h.headers, got = path, {"Host": "localhost"}, []
+        h._send = lambda *a: got.append(a)
+        h.do_GET()
+        return got[0]
+
+    def test_movimiento_se_sirve_con_su_huella(self):
+        url = re.search(r'src="(/movimiento\.js\?v=[0-9a-f]{10})"',
+                        self.get("/")[2].decode())[1]
+        code, kind, body, cache = self.get(url)
+        self.assertEqual((code, body), (200, s.MOVE))
+        self.assertIn("javascript", kind)
+        self.assertIn("immutable", cache)
+
+    def test_los_dos_aspectos_por_defecto_coinciden(self):
+        for path in ("/", "/archivos"):
+            page = self.get(path)[2].decode()
+            self.assertIn('data-theme="mac" data-os="c"', page)
+            self.assertIn("[data-theme=mac][data-os=c]", page)
 
 
 if __name__ == "__main__":

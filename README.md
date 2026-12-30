@@ -6,7 +6,7 @@
 
 Hice Mac Monitor para vigilar mi Mac desde el iPhone o desde el ordenador, sin instalar otra aplicación.
 
-![Los tres aspectos](docs/portada.png)
+![Los cuatro aspectos](docs/portada.png)
 
 ## Qué hace
 
@@ -17,11 +17,20 @@ Hice Mac Monitor para vigilar mi Mac desde el iPhone o desde el ordenador, sin i
 - Abre las notas Markdown (`.md`) con formato: títulos, listas, tareas, tablas, código, imágenes y enlaces entre notas.
 - Envía avisos al móvil desde la propia web (Web Push), sin otra app: RAM alta, disco casi lleno y disco externo desconectado.
 
-## Los tres aspectos
+## Novedades de la 1.2
+
+- **Cristal**, un aspecto nuevo, con paneles de vidrio y depósitos que se llenan según el uso. Es el que sale al abrirlo por primera vez.
+- **Movimiento en Cristal y Aqua:** las cifras grandes ruedan, las gráficas cambian con una ola y los paneles se pliegan con suavidad.
+- **Paneles a tu gusto en Cristal y Aqua:** se arrastran por el título para cambiar su orden.
+- **Macintosh y Mac OS 9** siguen quietos, como siempre.
+- **Olvidar un disco** que no vas a volver a conectar, para que deje de avisar.
+- **Liberar la caché en disco de oMLX** con un botón.
+
+## Los cuatro aspectos
 
 Las imágenes usan datos de ejemplo.
 
-Cambio el aspecto con un toque. También hay modo claro y oscuro; los modos oscuros son inventados, porque aquellos sistemas no lo tenían.
+Cambio el aspecto con un toque, al pie de la página. También hay modo claro y oscuro; en los tres clásicos el oscuro es inventado, porque aquellos sistemas no lo tenían.
 
 ### Macintosh (1984)
 
@@ -41,11 +50,19 @@ Botones de gelatina, semáforo rojo-amarillo-verde y rayas finas.
 
 ![Aqua](docs/aqua.png)
 
+### Cristal (2026)
+
+Paneles de vidrio sobre un fondo de color que cambia cuando el Mac trabaja mucho.
+
+![Cristal](docs/cristal.png)
+
+Cristal es el que más gasta con la página abierta. En mi Mac, un 9 % de un solo núcleo, frente al 5 % de Aqua.
+
 ## Requisitos
 
 - macOS con Python 3.9 o posterior.
 - Opcionales: Tailscale y oMLX.
-- Técnica: Python (biblioteca estándar, psutil y cryptography), con HTML, CSS y JavaScript sin frameworks ni compilación.
+- Técnica: Python (biblioteca estándar, psutil y cryptography), con HTML, CSS y JavaScript sin frameworks ni compilación. El movimiento usa NumberFlow, Motion, dnd kit y bezier-easing, ya incluidos en `movimiento.js`.
 
 ## Instalación
 
@@ -82,7 +99,7 @@ No hay cuentas ni nube. El gestor de archivos pide contraseña.
 
 ## Pruebas
 
-Hay 30 pruebas automáticas. Se lanzan dentro de `~/monitordash` con:
+Hay 36 pruebas automáticas. Se lanzan dentro de `~/monitordash` con:
 
 ```bash
 .venv/bin/python -m unittest test_server
@@ -90,8 +107,8 @@ Hay 30 pruebas automáticas. Se lanzan dentro de `~/monitordash` con:
 
 ## Aviso de marcas
 
-Mac Monitor no es un producto de Apple ni está afiliado a Apple. Mac, Macintosh, Mac OS y Aqua son marcas de Apple y aquí solo indican en qué época se inspira cada aspecto. El logotipo y los iconos son dibujos propios. He probado el proyecto en un solo Mac con Apple Silicon.
+Mac Monitor no es un producto de Apple ni está afiliado a Apple. Mac, Macintosh, Mac OS y Aqua son marcas de Apple y aquí solo indican en qué época se inspiran esos aspectos. El logotipo y los iconos son dibujos propios. He probado el proyecto en un solo Mac con Apple Silicon.
 
 ## Licencia
 
-El código es [MIT](LICENSE) y está hecho con ayuda de Claude Code. La letra Jersey 20 incluida en la página es de The Soft Type Project Authors, con licencia [SIL OFL 1.1](docs/LICENCIA-Jersey20.txt).
+El código es [MIT](LICENSE) y está hecho con ayuda de Claude Code. La letra Jersey 20 incluida en la página es de The Soft Type Project Authors, con licencia [SIL OFL 1.1](docs/LICENCIA-Jersey20.txt). Las bibliotecas de `movimiento.js` son MIT; sus avisos están en [LICENCIAS.md](LICENCIAS.md).

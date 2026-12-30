@@ -1,11 +1,11 @@
 <!doctype html>
-<html lang="es" data-theme="mac" data-os="x">
+<html lang="es" data-theme="mac" data-os="c">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
-<meta name="theme-color" content="#f3f3f5" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#36363b" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#dce8f3" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#070b14" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mac Monitor">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 96 96'><defs><linearGradient id='lm' x2='0' y2='1'><stop stop-color='%235b6880'/><stop offset='1' stop-color='%232b3547'/></linearGradient><linearGradient id='lg' x2='0' y2='1'><stop stop-color='%23fff' stop-opacity='.6'/><stop offset='1' stop-color='%23fff' stop-opacity='0'/></linearGradient><clipPath id='lc'><rect x='13' y='17' width='70' height='44' rx='5'/></clipPath></defs><path d='M40 70h16l3 14h-22z' fill='%232b3547'/><rect x='24' y='82' width='48' height='8' rx='4' fill='url(%23lm)'/><rect x='4' y='8' width='88' height='64' rx='13' fill='url(%23lm)' stroke='%23fff' stroke-opacity='.55' stroke-width='2'/><g clip-path='url(%23lc)'><g transform='translate(13 9) scale(.85)'><path d='M-2 0h40L-22 60h-40z' fill='%2319a7a0'/><path d='M38 0h24L2 60h-24z' fill='%23ffc53d'/><path d='M62 0h24L26 60h-24z' fill='%23f4694c'/><path d='M86 0h60L86 60h-60z' fill='%237a5bd0'/></g><rect x='13' y='17' width='70' height='20' fill='url(%23lg)'/></g></svg>">
@@ -14,7 +14,7 @@
 <title>Mac Monitor</title>
 <script>
 // Antes de pintar, para que no parpadee el otro tema.
-try{ const t = localStorage.getItem('tema'), d = document.documentElement.dataset; if (t === 'mac') delete d.os; if (t === 'os9') d.os = '9'; }catch(e){}
+try{ const t = localStorage.getItem('tema'), d = document.documentElement.dataset; if (t === 'mac') delete d.os; if (t === 'os9') d.os = '9'; if (t === 'aqua') d.os = 'x'; }catch(e){}
 </script>
 <style>
 :root{
@@ -505,21 +505,198 @@ footer{padding-top:36px}
   & th{background:linear-gradient(#4a4a50,#37373c);border-color:#121214}
   & .s-gpu{--l:#b797f5} & .s-cpu{--l:#5fc4ec} & .s-ram{--l:#93d65c} & .s-disk{--l:#ffa553} & .s-net{--l:#f28acb}
 }}
-@media(prefers-reduced-motion:reduce){*,*::before{transition:none!important;animation:none!important}}
+/* ---- Cristal (2026) ----
+   Paneles de vidrio sobre un fondo quieto: solo se mueve cuando cambia un dato
+   o al tocar algo, para que el propio panel no gaste la GPU que mide. */
+#glow{display:none}
+.grip{display:none}
+:is([data-os=x],[data-os=c]) .movable .grip{display:block;position:absolute;z-index:1;inset:0 74px auto;width:auto;height:34px;min-height:0!important;padding:0;border:0!important;border-radius:8px!important;background:none!important;box-shadow:none!important;cursor:grab;touch-action:pan-y;-webkit-touch-callout:none;user-select:none}
+.movable .grip:active{cursor:grabbing}
+main.placed>.col>section{order:0!important}
+[data-dnd-dragging]{z-index:20!important}
+#gone{grid-column:2;margin-top:8px}
+.w{display:inline-block}
+number-flow{line-height:inherit;--number-flow-mask-height:.12em}
+.thumb,#now{display:none}
+.seg{position:relative}
+button.wait::before{content:"";display:inline-block;width:.8em;height:.8em;margin-right:.5em;vertical-align:-.08em;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:gira .8s linear infinite}
+@keyframes gira{to{transform:rotate(1turn)}}
+::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal}
+::view-transition-new(root){z-index:1}
+::view-transition{pointer-events:none}
+
+[data-theme=mac][data-os=c]{
+  --page:#f8fafd; --raise:#fff; --face:rgb(255 255 255/.6); --edge:rgb(20 45 80/.18); --well:rgb(20 45 80/.1); --line:rgb(20 45 80/.13); --ink:#0a1422; --ink2:#3f4d62; --act:#0a5fd6; --act-ink:#fff; --bad:#b01228; --bad-bg:#ffdfe2; --pick:#cfe3ff; --ring:#1f6fff;
+  --hi:transparent; --lo:transparent; --frame:transparent; --stripe:transparent; --bevel:0 0 transparent; --sunk:0 0 transparent;
+  --chi:-apple-system,BlinkMacSystemFont,"SF Pro Display","Helvetica Neue",sans-serif;
+  --glass:linear-gradient(150deg,rgb(255 255 255/.74),rgb(255 255 255/.5) 55%,rgb(255 255 255/.62));
+  --rim:inset 0 1px 0 rgb(255 255 255/.95),inset 1px 0 0 rgb(255 255 255/.5),inset 0 0 0 1px rgb(255 255 255/.35),inset 0 -14px 24px -18px rgb(60 110 170/.3);
+  --drop:0 1px 2px rgb(20 50 90/.1),0 20px 44px -18px rgb(20 50 90/.38);
+  --key:rgb(255 255 255/.72); --shine:rgb(255 255 255/.75);
+  --out:cubic-bezier(.16,1,.3,1); --spring:.6s cubic-bezier(.3,1.5,.5,1);
+  background:#dce8f3;
+  & body{background:none;font:400 .9375rem/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",sans-serif;-webkit-font-smoothing:antialiased;gap:16px}
+  & #glow{display:block;position:fixed;inset:0;height:100lvh;margin:0!important;z-index:-1;pointer-events:none;
+    background:radial-gradient(60vmax 46vmax at 8% -6%,#9fd3f2,transparent 70%),radial-gradient(52vmax 48vmax at 104% 22%,#b9c6fa,transparent 70%),radial-gradient(58vmax 44vmax at 24% 108%,#b4e6cf,transparent 70%),radial-gradient(40vmax 34vmax at 92% 100%,#fbd9b4,transparent 70%),#dce8f3}
+  /* dos capas que solo cambian de opacidad: mucho trabajo y problema */
+  & #glow::before,& #glow::after{content:"";position:absolute;inset:0;opacity:0;transition:opacity 2.4s var(--out)}
+  & #glow::before{background:radial-gradient(70vmax 50vmax at 70% -10%,#b48df5,transparent 72%),radial-gradient(60vmax 50vmax at 0 70%,#5cb9ee,transparent 72%)}
+  & #glow::after{background:radial-gradient(80vmax 54vmax at 50% -14%,#ff9ca2,transparent 72%)}
+  & [data-load="1"] #glow::before{opacity:.45} & [data-load="2"] #glow::before{opacity:.95}
+  & .trouble #glow::after{opacity:.9}
+  & body>:not(#menu,dialog){margin-right:12px}
+  & ::selection{background:var(--pick);color:var(--ink)}
+  & :is(h1,h2,h3,.what b,.tt,.net dd:first-of-type){font-weight:600}
+  & :is(.key li,.side,th){font-weight:400} & :is(.key b,.num,.flag){font-weight:600}
+  & .muted{font-size:.8125rem} & header.alert .muted{color:var(--ink2)}
+  & :focus-visible{outline:3px solid var(--ring);outline-offset:2px}
+
+  /* menú: una lente que flota */
+  & #menu{top:calc(10px + env(safe-area-inset-top));margin:calc(12px + env(safe-area-inset-top)) auto 0;width:max-content;max-width:calc(100% - 24px);padding:0 8px 0 14px;border:0;border-radius:999px;font:500 .9375rem/1 var(--chi);
+    background:var(--glass);box-shadow:var(--rim),var(--drop)}
+  & .rolled #menu{-webkit-backdrop-filter:blur(14px) saturate(1.7);backdrop-filter:var(--lens,blur(14px) saturate(1.7))}   /* arriba del todo no hay nada debajo: se ahorra */
+  & #menu svg{width:20px;height:22px;margin:11px 8px 11px 2px}
+  & #menu a{padding:14px 13px;border-radius:999px;transition:background .2s}
+  & #menu a:is(:hover,:active){background:var(--well);color:var(--ink)}
+  & #menu a:focus-visible{background:var(--well);color:var(--ink);outline:3px solid var(--ring);outline-offset:-3px}
+  & #menu time{padding:0 12px 0 14px;font-variant-numeric:tabular-nums;color:var(--ink2)}
+
+  /* paneles: sin desenfoque, que sobre este fondo liso no se vería y cuesta GPU en cada dato; solo al arrastrar, cuando pasan por encima de otros */
+  & :is(header,.bands,main section,footer){border:0;border-radius:26px;padding:58px 22px 22px;background:var(--glass);box-shadow:var(--rim),var(--drop);scroll-margin-top:84px}
+  & main section::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .4s;background:radial-gradient(340px circle at var(--mx,50%) var(--my,0),var(--shine),transparent 70%);mix-blend-mode:soft-light}
+  & :is(.tt,main h2){inset:0 0 auto;height:56px;line-height:56px;padding:0 22px;margin:0;border:0;border-radius:0;box-shadow:none;background:none;text-align:left;font-size:1.0625rem;letter-spacing:-.01em}
+  & :is(.tt,main h2)>span{background:none;padding:0;max-width:calc(100% - 40px)}
+  & .cls,& :is(header,.bands)>:is(.tt,.box){display:none!important}
+  & .box{width:52px;height:56px}
+  & .box::before,& .box[aria-expanded=false]::before{left:auto;right:23px;top:21px;width:9px;height:9px;border:solid var(--ink2);border-width:0 2px 2px 0;box-shadow:none;background:none;transform:rotate(45deg);transition:transform var(--spring)}
+  & .box[aria-expanded=false]::before{transform:translateX(-3px) rotate(-45deg)}
+  & .box:active::before{filter:none}
+  & [data-shut]{padding:56px 22px 0!important}
+  & .movable .grip{inset:0 52px auto 0;height:56px;border-radius:26px 0 0 0!important}
+  & .movable .grip::before{content:"";position:absolute;left:calc(50% + 26px);top:8px;width:34px;height:4px;margin-left:-17px;border-radius:4px;background:var(--ink);opacity:.16;transition:opacity .2s,width var(--spring),margin var(--spring)}
+  & .movable .grip:is(:hover,:active,:focus-visible)::before{opacity:.5;width:48px;margin-left:-24px}
+  & [data-dnd-dragging]{-webkit-backdrop-filter:blur(22px) saturate(1.6);backdrop-filter:blur(22px) saturate(1.6);box-shadow:var(--rim),0 34px 70px -18px rgb(10 30 70/.55)}
+  & [data-dnd-placeholder]{opacity:.28}
+
+  /* estado: texto directamente sobre el fondo */
+  & #head{border:0;border-radius:0;background:none;box-shadow:none;padding:26px 8px 10px;gap:4px 18px}
+  & #face{width:58px;height:58px} & #face svg{display:block;width:100%;height:100%;filter:drop-shadow(0 8px 14px rgb(20 50 90/.3))}
+  & h1{font-size:clamp(1.75rem,1.1rem + 3vw,3.25rem);line-height:1.05;font-weight:700;letter-spacing:-.03em}
+  & header .muted{font-size:.9375rem}
+
+  /* uso: cuatro depósitos; el nivel sube y la ola corre solo mientras cambia */
+  & .bands{border:0;border-radius:0;background:none;box-shadow:none;padding:0;grid-template-columns:1fr 1fr;gap:12px}
+  & #b-gpu{--h:#7d55e8} & #b-cpu{--h:#1593d8} & #b-ram{--h:#3fae3a} & #b-disk{--h:#f5821f}
+  & .band,& .band:first-of-type{--liq:color-mix(in srgb,var(--h) 42%,#fff);--liq2:color-mix(in srgb,var(--h) 58%,#fff);display:block;position:relative;isolation:isolate;overflow:hidden;min-height:158px;border-radius:26px;background:var(--glass);box-shadow:var(--drop)}
+  & .band.hot{--h:#f0304c!important;background:var(--glass);color:var(--ink);box-shadow:var(--drop)}
+  & .band::before{position:absolute;inset:0 -720px 0 0;z-index:-1;height:auto;border:0;border-radius:0;box-shadow:none;background:linear-gradient(var(--liq),var(--liq2));
+    --w:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='14' viewBox='0 0 240 14' preserveAspectRatio='none'><path d='M0 6C40 -2 80 -2 120 6S200 14 240 6V14H0z'/></svg>");
+    -webkit-mask:var(--w) 0 0/240px 14px repeat-x,linear-gradient(#000 0 0) 0 13px/100% 100% no-repeat;mask:var(--w) 0 0/240px 14px repeat-x,linear-gradient(#000 0 0) 0 13px/100% 100% no-repeat;
+    transform:translate(calc(var(--v)*-720px),calc((1 - var(--v))*100%));transition:transform .8s var(--out)}
+  & .band::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;box-shadow:var(--rim)}
+  & .band>div,& .band:first-of-type>div{display:flex;flex-direction:column;align-items:flex-start;box-sizing:border-box;height:100%;min-height:158px;padding:16px 18px}
+  & .band h2{font-size:.9375rem;font-weight:600;line-height:1.3}
+  & .band .num{order:0;margin:auto 0 2px;font-size:clamp(2.75rem,2rem + 3.6vw,4.75rem);line-height:1;font-weight:600;letter-spacing:-.045em;text-align:left}
+  & .num small{font-size:.42em;font-weight:500;letter-spacing:0;margin-left:.12em}
+  & .band p{font-size:.8125rem;line-height:1.35;color:var(--ink);margin:0}
+  & .band .flag{display:inline-block;margin-left:8px;padding:2px 9px;border-radius:99px;background:var(--bad);color:var(--page);font-size:.75rem;line-height:1.4;vertical-align:1px}
+  &.stale .bands,& .stale .band{--h:#8a94a3!important}
+
+  /* controles */
+  & button,& a.btn{font:500 .9375rem/1 var(--chi);color:var(--ink);border:0;border-radius:99px;min-height:42px;padding:0 18px;background:var(--key);box-shadow:var(--rim),0 1px 3px rgb(20 50 90/.18);transition:scale var(--spring),background .2s,box-shadow .2s}
+  & button:hover:not(:disabled),& a.btn:hover{background:var(--raise);color:var(--ink)}
+  & button:active:not(:disabled),& a.btn:active{scale:.94;background:var(--raise);color:var(--ink);box-shadow:var(--rim)}
+  & button:disabled{color:var(--ink2);border:0;opacity:.6;box-shadow:none}
+  & :is(.box,.cls,.grip):active{scale:1!important}
+  & .seg{border:0;border-radius:99px;background:var(--well);box-shadow:inset 0 1px 3px rgb(20 45 80/.16);padding:3px;overflow:visible}
+  & .seg button{position:relative;z-index:1;background:none!important;box-shadow:none!important;min-height:38px;padding:0 13px;color:var(--ink2);border-radius:99px}
+  & .seg button+button{border:0}
+  & .seg [aria-pressed=true],& .seg [aria-pressed=true]:hover{color:var(--ink)!important;background:none!important}
+  & .thumb{display:block;position:absolute;left:0;top:3px;bottom:3px;border-radius:99px;background:var(--raise);box-shadow:var(--rim),0 3px 10px -2px rgb(20 50 90/.4)}
+
+  /* contenido */
+  & .rows>li{border-top:1px solid var(--line);padding:14px 0} & .rows>li:first-child{border-top:0}
+  & .what b{font-size:.9375rem;line-height:1.35} & .side{font-size:.9375rem}
+  & .side .muted{font-family:inherit}
+  & .state{font:500 .8125rem/1.5 var(--chi);color:var(--ink2)}
+  & .state::before{width:8px;height:8px;border:0;background:currentColor;opacity:.55}
+  & .state.on{color:var(--act)} & .state.on::before{background:currentColor;opacity:1;box-shadow:0 0 0 3px color-mix(in srgb,currentColor 22%,transparent)}
+  & .state.busy{color:#14702c} & .state.busy::before{background:currentColor}
+  & :is(.band,.meter i,.mbar i,.stack i,.key i){--tube:linear-gradient(90deg,color-mix(in srgb,var(--h) 78%,#fff),var(--h))}
+  & :is(.meter,.mbar){height:8px;border:0;border-radius:8px;background:var(--well);box-shadow:none;overflow:hidden}
+  & :is(.meter,.mbar) i{border:0;border-radius:8px;background:var(--tube);transition:width 1s var(--out)}
+  & .meter i{--h:#f5821f} & .mbar i{--h:#7d55e8}
+  & .stack{height:34px;gap:3px;border:0;border-radius:12px;background:none;box-shadow:none}
+  & .stack i,& .stack i+i{border:0;border-radius:5px;transition:width 1s var(--out)}
+  & .m0{--h:#1c7f2d} & .m1{--h:#3fae3a} & .m2{--h:#93d68a} & .m3{--h:#b9c4d2}
+  & .key li{font-size:.875rem} & .key i{width:10px;height:10px;border:0;border-radius:50%}
+  & .net dd:first-of-type{font-size:1.625rem;letter-spacing:-.03em}
+  & th{background:none;border:0;box-shadow:none;padding:0 0 8px;font-size:.8125rem;color:var(--ink2)}
+  & td{border-top:1px solid var(--line)!important;padding:10px 0}
+  & .plot{color:var(--l)} & .plot .area{fill:url(#fade);opacity:1} & .plot .ln{stroke-width:2.5;stroke-linejoin:round}
+  & .plot .gr{stroke:var(--line)}
+  & .s-gpu{--l:#6a3fe0} & .s-cpu{--l:#0b7fc0} & .s-ram{--l:#26852a} & .s-disk{--l:#cf6206} & .s-net{--l:#cc2387}
+  & .ax{font:400 .75rem/1 var(--chi)}
+  & #now{display:block;position:absolute;width:11px;height:11px;margin:-5.5px;border-radius:50%;background:currentColor;box-shadow:0 0 0 5px color-mix(in srgb,currentColor 24%,transparent);pointer-events:none}
+  & #cur{background:currentColor;opacity:.6}
+  & #tip{border:0;border-radius:99px;padding:7px 12px;background:var(--ink);color:var(--page);font:500 .8125rem/1 var(--chi);box-shadow:var(--drop)}
+  & footer.pad{padding:18px 22px}
+
+  /* alerta */
+  & #ask{border:0;border-radius:28px;padding:0;background:var(--page);box-shadow:var(--rim),0 40px 90px -20px rgb(5 20 50/.6)}
+  & #ask::backdrop{background:rgb(10 25 50/.32);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+  & #ask form{border:0;padding:26px 24px 22px}
+  & #ask h2{font:600 1.1875rem/1.25 var(--chi)}
+  & #ask .btns{gap:10px}
+  & #ask .btns button{background:var(--well)}
+  & #ask [value=no]{border-radius:99px;background:var(--act)!important;color:var(--act-ink);box-shadow:none;animation:none}
+}
+@media(hover:hover){[data-theme=mac][data-os=c] main section:hover::after{opacity:1}}
+@media(prefers-color-scheme:dark){[data-theme=mac][data-os=c]{
+  --page:#151c29; --raise:#3a4557; --face:rgb(40 52 72/.6); --edge:rgb(255 255 255/.16); --well:rgb(255 255 255/.1); --line:rgb(255 255 255/.12); --ink:#f3f7fc; --ink2:#b4c1d3; --act:#8fc0ff; --act-ink:#06172e; --bad:#ffa3ab; --bad-bg:#58202a; --pick:#27497c; --ring:#7db4ff;
+  --glass:linear-gradient(150deg,rgb(58 74 102/.6),rgb(20 28 44/.62) 50%,rgb(32 43 64/.6));
+  --rim:inset 0 1px 0 rgb(255 255 255/.3),inset 1px 0 0 rgb(255 255 255/.1),inset 0 0 0 1px rgb(255 255 255/.08),inset 0 -14px 24px -18px rgb(130 180 255/.28);
+  --drop:0 1px 2px rgb(0 0 0/.4),0 24px 50px -18px rgb(0 0 0/.75);
+  --key:rgb(255 255 255/.13); --shine:rgb(255 255 255/.55);
+  & .band,& .band:first-of-type{--liq:color-mix(in srgb,var(--h) 66%,#04070e);--liq2:color-mix(in srgb,var(--h) 40%,#04070e)}
+  background:#070b14;
+  & #glow{background:radial-gradient(60vmax 46vmax at 8% -6%,#114a63,transparent 70%),radial-gradient(52vmax 48vmax at 104% 22%,#232f72,transparent 70%),radial-gradient(58vmax 44vmax at 24% 108%,#0d4739,transparent 70%),radial-gradient(40vmax 34vmax at 92% 100%,#53300f,transparent 70%),#070b14}
+  & #glow::before{background:radial-gradient(70vmax 50vmax at 70% -10%,#51309c,transparent 72%),radial-gradient(60vmax 50vmax at 0 70%,#0c5a8c,transparent 72%)}
+  & #glow::after{background:radial-gradient(80vmax 54vmax at 50% -14%,#7a1c2c,transparent 72%)}
+  & button:disabled{color:var(--ink2)}
+  & .state.on{color:var(--act)} & .state.busy{color:#7fe39a}
+  & .band .flag{color:#2a060c}
+  & .s-gpu{--l:#b79bff} & .s-cpu{--l:#5cc3f7} & .s-ram{--l:#7fdc79} & .s-disk{--l:#ffa75c} & .s-net{--l:#ff8fce}
+  & .m2{--h:#1f5a26} & .m1{--h:#3fae3a} & .m0{--h:#8be283} & .m3{--h:#4b586c}
+  & .thumb{background:rgb(255 255 255/.2)}
+}}
+@media(prefers-reduced-transparency:reduce){[data-theme=mac][data-os=c]{--glass:linear-gradient(var(--page) 0 0)}}
+@media(max-width:759px){[data-theme=mac][data-os=c] #menu{width:calc(100% - 24px);margin-left:12px;margin-right:12px}}
+@media(max-width:400px){[data-theme=mac][data-os=c] .seg button{padding:0 9px;font-size:.875rem}}
+@media(min-width:760px){[data-theme=mac][data-os=c]{
+  & body{grid-template-columns:minmax(0,1fr);gap:20px} & body>:not(#menu,dialog){margin-right:0} & :is(header,.bands){grid-column:1/-1}
+  & #menu{margin:14px auto 0}
+  & #head{padding:34px 6px 14px;gap:4px 24px} & #face{width:92px;height:92px}
+  & .bands{grid-template-columns:repeat(4,1fr);gap:16px}
+  & .band,& .band:first-of-type{height:auto;min-height:232px} & .band>div,& .band:first-of-type>div{min-height:232px;padding:20px 24px}
+}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
+<div id="glow" aria-hidden="true"></div>
 <nav id="menu" aria-label="Secciones">
   <span id="logo"></span>
   <a href="#w-ia" id="m-ia">Modelos</a><a href="#w-hist">Evolución</a><a href="#w-mem">Memoria</a><a href="#w-disk">Discos</a><a href="#w-net">Red</a><a href="/archivos" id="m-files">Archivos</a>
   <time id="clock"></time>
 </nav>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><pattern id="dither" width="4" height="4" patternUnits="userSpaceOnUse"><path d="M0 0h2v2H0zM2 2h2v2H2z" fill="currentColor"/></pattern></svg>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><pattern id="dither" width="4" height="4" patternUnits="userSpaceOnUse"><path d="M0 0h2v2H0zM2 2h2v2H2z" fill="currentColor"/></pattern><filter id="lente" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB"></filter></svg>
 <header class="pad" id="head">
   <p class="tt"><span>Este Mac</span></p>
   <span id="face"></span>
   <h1 id="status" role="status">Conectando con el Mac…</h1>
   <p class="muted" id="sub"></p>
+  <div class="btns" id="gone" hidden></div>
 </header>
 
 <div class="bands" id="bands"><p class="tt"><span>Uso del Mac</span></p></div>
@@ -581,12 +758,15 @@ footer{padding-top:36px}
     <div class="btns"><button value="si" id="ask-y"></button><button value="no" autofocus>Cancelar</button></div></form>
 </dialog>
 
+<script src="/movimiento.js"></script>
 <script>
 //<comun>
 const $ = id => document.getElementById(id);
 const nf = (v, d = 0) => v.toLocaleString('es', {minimumFractionDigits: d, maximumFractionDigits: d});
-const gb = b => { const g = b / 1024 ** 3; return g >= 1000 ? nf(g / 1024, 1) + ' TB' : nf(g, g >= 100 ? 0 : 1) + ' GB'; };
-const rate = b => b == null ? '…' : b < 1024 ? nf(b) + ' B/s' : b < 1048576 ? nf(b / 1024) + ' KB/s' : nf(b / 1048576, 1) + ' MB/s';
+const gbp = b => { const g = b / 1024 ** 3; return g >= 1000 ? [g / 1024, 1, ' TB'] : [g, g >= 100 ? 0 : 1, ' GB']; };
+const gb = b => { const [v, d, u] = gbp(b); return nf(v, d) + u; };
+const ratep = b => b < 1024 ? [b, 0, ' B/s'] : b < 1048576 ? [b / 1024, 0, ' KB/s'] : [b / 1048576, 1, ' MB/s'];
+const rate = b => { if (b == null) return '…'; const [v, d, u] = ratep(b); return nf(v, d) + u; };
 const hm = (ts, opt) => new Date(ts * 1000).toLocaleString('es', {hour: '2-digit', minute: '2-digit', ...opt});
 function dur(s){
   s = Math.max(0, s);
@@ -601,6 +781,20 @@ function el(tag, cls, ...kids){
   e.append(...kids);
   return e;
 }
+// Cifra que rueda hasta su valor (NumberFlow); sin la biblioteca, texto normal. Solo para las
+// cuatro grandes: cada una que rueda cuesta CPU, y las pequeñas cambian a todas horas.
+function roll(box, v, d = 0, unit = ''){
+  if (!window.Mov || !soft()){ box.textContent = nf(v, d) + unit; return; }
+  let f = box.firstElementChild;
+  if (!f || f.tagName !== 'NUMBER-FLOW'){
+    f = document.createElement('number-flow'); f.locales = 'es';
+    f.transformTiming = f.spinTiming = {duration: 500, easing: 'cubic-bezier(.16,1,.3,1)'};
+    box.replaceChildren(f);
+  }
+  const p = 10 ** d, key = Math.round(v * p) / p + unit;
+  if (f.dataset.v === key) return;       // nada que mover
+  f.dataset.v = key; f.format = {minimumFractionDigits: d, maximumFractionDigits: d}; f.numberSuffix = unit; f.update(v);
+}
 const what = (title, note) => el('div', 'what', el('b', '', title), el('span', 'muted', note));
 
 async function api(path, opt){
@@ -611,8 +805,9 @@ async function api(path, opt){
 }
 
 /* ---- tema y dibujos de píxel ---- */
-// Una sola estructura (Macintosh) y pieles encima: data-os es 9, x (Aqua) o nada.
+// Una sola estructura (Macintosh) y pieles encima: data-os es 9, x (Aqua), c (Cristal) o nada.
 const os = () => document.documentElement.dataset.os;
+const soft = () => os() === 'x' || os() === 'c';   // las dos pieles con iconos suaves, movimiento y paneles que se arrastran; las otras dos, quietas
 const store = v => { try{ localStorage.setItem('tema', v); }catch(e){ /* modo privado: vale para esta visita */ } };
 // Cada carácter distinto de "." es un píxel; `paint` da su color según la fila.
 function pixels(rows, paint = () => 'currentColor'){
@@ -632,7 +827,7 @@ const GEL = {
   file: ['0 0 34 34', g('gf', '#fff', '#e3e3e9') + '<path d="M7 3h13l7 7v21H7z" fill="url(#gf)" stroke="#85858e"/><path d="M20 3v7h7z" fill="#cfcfd7" stroke="#85858e" stroke-linejoin="round"/><path d="M11 16h12M11 20h12M11 24h8" stroke="#a2a2ac"/>']};
 // Un icono en cada época: suave en Aqua, píxeles rellenos en Mac OS 9 (`rects`: [color, x, y, ancho, alto]) y a línea en Macintosh.
 function art(rows, base, rects, gel){
-  if (os() === 'x') return `<svg viewBox="${GEL[gel][0]}" aria-hidden="true">${GEL[gel][1]}</svg>`;
+  if (soft()) return `<svg viewBox="${GEL[gel][0]}" aria-hidden="true">${GEL[gel][1]}</svg>`;
   if (!os()) return pixels(rows);
   const fill = rows.map((r, y) => { const a = r.indexOf('#'), b = r.lastIndexOf('#'); return a < 0 ? '' : `<path fill="${base}" d="M${a} ${y}h${b - a + 1}v1h-${b - a + 1}z"/>`; }).join('')
     + rects.map(([c, x, y, w, h]) => `<path fill="${c}" d="M${x} ${y}h${w}v${h}h-${w}z"/>`).join('');
@@ -641,7 +836,7 @@ function art(rows, base, rects, gel){
 const TINTS = ['#19a7a0', '#ffc53d', '#f4694c', '#7a5bd0'];
 const LOGO = ['.##############.', '#..............#', '#..............#', '#..............#', '#..............#', '#..............#', '#..............#', '#..............#', '#..............#', '#..............#', '#..............#', '.##############.', '......####......', '...##########...'];
 const LOGO_COLOR = [['#19a7a0', 2, 2, 5, 1], ['#ffc53d', 7, 2, 5, 1], ['#f4694c', 12, 2, 2, 1], ['#19a7a0', 2, 3, 4, 1], ['#ffc53d', 6, 3, 5, 1], ['#f4694c', 11, 3, 3, 1], ['#19a7a0', 2, 4, 3, 1], ['#ffc53d', 5, 4, 5, 1], ['#f4694c', 10, 4, 4, 1], ['#19a7a0', 2, 5, 2, 1], ['#ffc53d', 4, 5, 5, 1], ['#f4694c', 9, 5, 5, 1], ['#19a7a0', 2, 6, 1, 1], ['#ffc53d', 3, 6, 5, 1], ['#f4694c', 8, 6, 5, 1], ['#7a5bd0', 13, 6, 1, 1], ['#ffc53d', 2, 7, 5, 1], ['#f4694c', 7, 7, 5, 1], ['#7a5bd0', 12, 7, 2, 1], ['#ffc53d', 2, 8, 4, 1], ['#f4694c', 6, 8, 5, 1], ['#7a5bd0', 11, 8, 3, 1], ['#ffc53d', 2, 9, 3, 1], ['#f4694c', 5, 9, 5, 1], ['#7a5bd0', 10, 9, 4, 1]];
-const logo = () => { $('logo').innerHTML = os() === 'x' ? art(0, 0, 0, 'logo')
+const logo = () => { $('logo').innerHTML = soft() ? art(0, 0, 0, 'logo')
   : pixels(LOGO).replace('</svg>', LOGO_COLOR.map(([c, x, y, w, h]) => `<path fill="${c}" d="M${x} ${y}h${w}v${h}h-${w}z"/>`).join('') + '</svg>'); };
 logo();
 //</comun>
@@ -662,7 +857,7 @@ warn();
 for (const w of [$('head'), $('bands'), ...document.querySelectorAll('main section')]){
   const b = el('button', 'box'), name = w.querySelector('.tt,h2').textContent;
   b.type = 'button'; b.setAttribute('aria-expanded', 'true'); b.setAttribute('aria-label', 'Plegar o desplegar ' + name);
-  b.addEventListener('click', () => b.setAttribute('aria-expanded', !w.toggleAttribute('data-shut')));
+  b.addEventListener('click', () => fold(w, b));
   const c = el('button', 'cls');           // caja de cierre o semáforo: pliega, como la otra
   c.type = 'button'; c.tabIndex = -1; c.setAttribute('aria-hidden', 'true');
   c.addEventListener('click', () => b.click());
@@ -675,15 +870,142 @@ function ask(title, yes, note){
     d.returnValue = 'no';
     d.onclose = () => done(d.returnValue === 'si');
     d.showModal();
+    if (lively()) Mov.animate(d, {opacity: [0, 1], scale: [.9, 1], y: [14, 0]}, {type: 'spring', duration: .45, bounce: .3});
   });
 }
 //<comun>
 function themeColor(){
-  const [l, d] = {x: ['#f3f3f5', '#36363b'], 9: ['#dddddd', '#4a4a4e']}[os()] || ['#ffffff', '#000000'];
+  const [l, d] = {c: ['#dce8f3', '#070b14'], x: ['#f3f3f5', '#36363b'], 9: ['#dddddd', '#4a4a4e']}[os()] || ['#ffffff', '#000000'];
   const m = document.querySelectorAll('meta[name=theme-color]'); m[0].content = l; m[1].content = d;
 }
 themeColor();
 //</comun>
+
+/* ---- movimiento ----
+   movimiento.js trae NumberFlow, Motion, dnd kit y bezier-easing. Si no carga, o si se
+   pide reducir el movimiento, el panel funciona igual sin animar. */
+const calm = matchMedia('(prefers-reduced-motion:reduce)');
+const lively = () => soft() && !!window.Mov && !calm.matches && !document.hidden;
+if (window.Mov) document.documentElement.style.setProperty('--spring', String(Mov.spring(.55, .35)));
+
+// Paneles: entran en cascada.
+if (lively()){
+  const w = [$('head'), ...document.querySelectorAll('.band,main section'), document.querySelector('footer')];
+  w.forEach(x => { x.style.opacity = 0; });
+  Mov.animate(w, {opacity: [0, 1], y: [28, 0], scale: [.97, 1]}, {type: 'spring', duration: .8, bounce: .22, delay: Mov.stagger(.045)})
+    .then(() => w.forEach(x => { x.style.opacity = x.style.transform = ''; }));
+}
+
+// Plegar: la altura va con muelle y los de abajo la acompañan.
+function fold(w, b){
+  const shut = b.getAttribute('aria-expanded') === 'true';   // lo pedido, aunque siga moviéndose
+  if (w.fold){ w.fold.stop(); w.fold = null; w.style.height = w.style.overflow = ''; }
+  b.setAttribute('aria-expanded', !shut);
+  if (!lively()){ w.toggleAttribute('data-shut', shut); return; }
+  const a = w.offsetHeight; w.toggleAttribute('data-shut', shut);
+  const z = w.offsetHeight;
+  w.toggleAttribute('data-shut', false);          // el contenido se ve mientras se mueve
+  w.style.overflow = 'clip'; w.style.height = a + 'px';
+  w.fold = Mov.animate(w, {height: [a + 'px', z + 'px']}, {type: 'spring', duration: .5, bounce: shut ? 0 : .18});
+  const mine = w.fold;
+  mine.then(() => { if (w.fold !== mine) return; w.fold = null; w.toggleAttribute('data-shut', shut); w.style.height = w.style.overflow = ''; });
+}
+
+// Titular palabra a palabra; el texto queda igual para lectores de pantalla.
+function headlineText(t){
+  if (!soft()){ $('status').textContent = t; return; }
+  const h = $('status'), words = t.split(' ').map(x => el('span', 'w', x));
+  h.replaceChildren(...words.flatMap((w, i) => i ? [' ', w] : [w]));
+  if (lively()) Mov.animate(words, {opacity: [0, 1], y: ['.5em', '0em'], filter: ['blur(8px)', 'blur(0px)']}, {type: 'spring', duration: .7, bounce: .2, delay: Mov.stagger(.05)});
+}
+
+// La luz sigue al puntero dentro de cada panel.
+if (matchMedia('(hover:hover)').matches) document.querySelector('main').addEventListener('pointermove', e => {
+  const w = e.target.closest('section'); if (!w || os() !== 'c') return;
+  const r = w.getBoundingClientRect();
+  w.style.setProperty('--mx', e.clientX - r.left + 'px'); w.style.setProperty('--my', e.clientY - r.top + 'px');
+});
+
+// Lente del menú: dobla en los bordes lo que pasa por debajo. Solo Chromium sabe
+// usar un filtro SVG como fondo; en Safari queda el vidrio esmerilado del CSS.
+const LENS = !!navigator.userAgentData;
+function lens(){
+  const m = $('menu');
+  if (!LENS) return;
+  if (os() !== 'c' || matchMedia('(prefers-reduced-transparency:reduce)').matches){ m.style.removeProperty('--lens'); return; }
+  const w = m.offsetWidth, h = m.offsetHeight, c = document.createElement('canvas'), r = h / 2, edge = h * .42;
+  c.width = w; c.height = h;
+  const x2 = c.getContext('2d'), im = x2.createImageData(w, h);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++){
+    const dx = x < r ? x - r : x > w - r ? x - w + r : 0, dy = y - r + .5, len = Math.hypot(dx, dy) || 1;
+    const k = Math.max(0, 1 - (r - len) / edge) ** 2, i = (y * w + x) * 4;
+    im.data[i] = 128 - dx / len * k * 127; im.data[i + 1] = 128 - dy / len * k * 127; im.data[i + 2] = 128; im.data[i + 3] = 255;
+  }
+  x2.putImageData(im, 0, 0);
+  $('lente').innerHTML = `<feImage href="${c.toDataURL()}" x="0" y="0" width="${w}" height="${h}" result="m"/><feDisplacementMap in="SourceGraphic" in2="m" scale="${h * .9}" xChannelSelector="R" yChannelSelector="G"/>`;
+  m.style.setProperty('--lens', 'blur(5px) url(#lente) saturate(1.7)');
+}
+new ResizeObserver(lens).observe($('menu'));
+const rolled = () => document.body.classList.toggle('rolled', scrollY > 8);
+addEventListener('scroll', rolled, {passive: true}); rolled();
+
+/* ---- ordenar los paneles arrastrando ---- */
+const wide = matchMedia('(min-width:760px)'), cols = [...document.querySelectorAll('main>.col')];
+const HOME = {wide: [['w-ia', 'w-mem', 'w-disk', 'w-net'], ['w-hist', 'w-proc']], slim: [['w-ia', 'w-hist', 'w-mem', 'w-disk', 'w-net', 'w-proc'], []]};
+let order = {}, sorts = [], drag = null;
+try{ order = JSON.parse(localStorage.getItem('orden')) || {}; }catch(e){ /* sin orden guardado */ }
+function place(){
+  const k = wide.matches ? 'wide' : 'slim', all = HOME[k].flat(), seen = new Set();
+  const want = soft() && Array.isArray(order[k]) && order[k].length === 2 && order[k].every(Array.isArray) ? order[k] : HOME[k];
+  const lists = want.map(l => l.filter(id => all.includes(id) && !seen.has(id) && seen.add(id)));
+  HOME[k].forEach((l, i) => l.forEach(id => { if (!seen.has(id)) lists[i].push(id); }));   // panel nuevo: a su sitio
+  lists.forEach((l, i) => cols[i].append(...l.map($)));
+  document.querySelector('main').classList.add('placed');
+  sortable();
+}
+// Cambia de sitio solo si, tras el cambio, el puntero queda dentro del hueco nuevo. Sin
+// esto, un panel bajo sobre uno alto iría y volvería sin parar.
+function over(input){
+  const hit = Mov.pointerIntersection(input), {source, position} = input.dragOperation, t = input.droppable;
+  if (!hit || !source || t.id === source.id || t.group !== source.group) return hit;
+  const y = position.current.y, r = t.shape.boundingRectangle, h = $(source.id).offsetHeight;
+  return (source.index < t.index ? y > r.bottom - h : y < r.top + h) ? hit : null;
+}
+function sortable(){
+  if (!drag) return;
+  sorts.forEach(s => s.destroy()); sorts = [];
+  if (!soft()) return;
+  sorts = cols.flatMap((c, i) => [new Mov.Droppable({id: 'col' + i, element: c, accept: 'panel', collisionPriority: -1, collisionDetector: Mov.pointerIntersection}, drag),
+    ...[...c.children].map((w, index) => new Mov.Sortable({id: w.id, element: w, handle: w.querySelector('.grip'), index, group: 'col' + i, type: 'panel', accept: 'panel', collisionDetector: over,
+      transition: {duration: calm.matches ? 0 : 420, easing: 'cubic-bezier(.16,1,.3,1)'}}, drag))]);
+}
+function dropped(e){
+  const {source, target} = e.operation;
+  if (!e.canceled && source && target && /^col\d$/.test(target.id)){
+    const c = cols[target.id.slice(3)];
+    if (!c.contains($(source.id))) c.append($(source.id));      // columna que se había quedado vacía
+  }
+  setTimeout(() => {
+    if (!soft()) return;                                        // cambió a un aspecto sin paneles móviles
+    order[wide.matches ? 'wide' : 'slim'] = cols.map(c => [...c.children].map(x => x.id).filter(id => /^w-/.test(id)));
+    try{ localStorage.setItem('orden', JSON.stringify(order)); }catch(x){ /* modo privado */ }
+    place();
+  }, 600);                                                      // tras el aterrizaje
+}
+if (window.Mov){
+  const name = s => s ? $(s.id).querySelector('h2').textContent : '';
+  drag = new Mov.DragDropManager({plugins: d => [...d.filter(p => p !== Mov.Accessibility && p.plugin !== Mov.Accessibility), Mov.Accessibility.configure({
+    screenReaderInstructions: {draggable: 'Pulsa espacio para coger el panel, muévelo con las flechas y pulsa espacio para soltarlo. Escape cancela.'},
+    announcements: {dragstart: e => 'Has cogido ' + name(e.operation.source), dragover: e => { const t = e.operation.target; return t && t.id !== e.operation.source.id && $(t.id) ? 'Sobre ' + name(t) : undefined; },
+      dragend: e => (e.canceled ? 'Cancelado: ' : 'Has soltado ') + name(e.operation.source)}})]});
+  drag.monitor.addEventListener('dragend', dropped);
+  for (const w of document.querySelectorAll('main section')){
+    const b = el('button', 'grip'); b.type = 'button'; b.setAttribute('aria-label', 'Mover ' + w.querySelector('h2').textContent);
+    w.classList.add('movable'); w.append(b);
+  }
+}
+place();
+wide.addEventListener('change', place);
 
 /* ---- estado general y barras de uso ---- */
 let live = null, svc = null, dk = null, offline = false;
@@ -699,9 +1021,13 @@ for (const k in NAMES){
 }
 function setBand(k, pct, note, flag){
   const b = band[k];
-  b.box.style.setProperty('--v', pct == null ? 0 : Math.min(100, pct) / 100);
+  b.box.style.setProperty('--v', pct == null ? 0 : Math.min(100, soft() ? Math.round(pct) : pct) / 100);   // a pasos de 1 %: no se mueve por décimas
   if (pct == null) b.num.textContent = '–';
-  else b.num.replaceChildren(nf(pct), el('small', '', '%'));
+  else{
+    if (!b.roll){ b.roll = el('span'); b.pct = el('small', '', '%'); }
+    if (b.roll.parentNode !== b.num) b.num.replaceChildren(b.roll, b.pct);
+    roll(b.roll, pct);
+  }
   b.note.textContent = note;
   b.flag.hidden = !flag;
   b.flag.textContent = flag || '';
@@ -709,14 +1035,14 @@ function setBand(k, pct, note, flag){
 }
 
 function headline(){
-  const bad = [];
+  const bad = [], gone = [];
   if (live){
     const d = live.disks.find(x => x.internal);
     if (live.mem.percent >= 90) bad.push('La RAM está al ' + nf(live.mem.percent) + ' %');
     if (d && 100 - d.percent <= 10) bad.push('Quedan ' + gb(d.free) + ' en el disco interno');
   }
   // Solo el primer día: un pendrive retirado no es un problema para siempre.
-  for (const v of (dk && dk.volumes) || []) if (!v.mounted && Date.now() / 1000 - v.last_disconnect < 86400) bad.push(v.name + ' está desconectado');
+  for (const v of (dk && dk.volumes) || []) if (!v.mounted && Date.now() / 1000 - v.last_disconnect < 86400){ bad.push(v.name + ' está desconectado'); gone.push(v.name); }
   if (svc && svc.services.omlx.installed && !svc.services.omlx.listening) bad.push('oMLX no está en marcha');
   let t;
   if (offline) t = live ? 'Sin conexión. Últimos datos de las ' + hm(live.ts) : 'No se puede conectar con el Mac';
@@ -725,9 +1051,15 @@ function headline(){
   else if (live.gpu && live.gpu.percent >= 60) t = 'Todo en orden. La GPU está trabajando';
   else if (live.cpu.percent >= 60) t = 'Todo en orden. La CPU está trabajando';
   else t = 'Todo en orden';
-  if ($('status').textContent !== t) $('status').textContent = t;
+  if ($('status').textContent !== t) headlineText(t);
   $('head').classList.toggle('alert', offline || bad.length > 0);
   document.body.classList.toggle('stale', offline);
+  const away = offline ? '' : gone.join('\n');
+  if ($('gone').dataset.v !== away){ $('gone').dataset.v = away; $('gone').hidden = !away; $('gone').replaceChildren(...(away ? gone.map(forget) : [])); }
+  document.body.classList.toggle('trouble', offline || bad.length > 0);
+  const top = live ? Math.max(live.cpu.percent, live.gpu ? live.gpu.percent : 0) : 0, now = +document.body.dataset.load || 0;
+  // Tres niveles con margen: el fondo no cambia por una décima arriba o abajo.
+  document.body.dataset.load = top >= 65 || now === 2 && top > 55 ? 2 : top >= 30 || now && top > 20 ? 1 : 0;
   const mood = offline || bad.length ? 'triste' : 'contento';
   if ($('face').dataset.mood !== mood){ $('face').dataset.mood = mood; $('face').innerHTML = mascot(mood === 'triste'); }
 }
@@ -743,15 +1075,15 @@ function render(d){
   if (disk) setBand('disk', disk.percent, gb(disk.free) + ' libres de ' + gb(disk.total), 100 - disk.percent <= 10 && 'Casi lleno');
 
   const parts = [['Sistema', m.wired_compressed], ['Activa', m.active], ['Inactiva', m.inactive], ['Libre', m.free]];
-  $('stack').replaceChildren(...parts.map(([, v], i) => {
-    const s = el('i', 'm' + i); s.style.width = v / m.total * 100 + '%'; return s;
-  }));
-  $('key').replaceChildren(...parts.map(([n, v], i) => el('li', '', el('i', 'm' + i), n, el('b', '', gb(v)))));
+  if (!$('key').children.length){
+    $('stack').append(...parts.map((_, i) => el('i', 'm' + i)));
+    $('key').append(...parts.map(([n], i) => el('li', '', el('i', 'm' + i), n, el('b'))));
+  }
+  parts.forEach(([, v], i) => { $('stack').children[i].style.width = v / m.total * 100 + '%'; $('key').children[i].lastChild.textContent = gb(v); });
   $('swap').textContent = 'Swap: ' + gb(m.swap_used) + ' de ' + gb(m.swap_total) +
     '. Carga de CPU: ' + [d.cpu.load1, d.cpu.load5, d.cpu.load15].map(v => nf(v, 1)).join(' / ') + ' (1, 5 y 15 min).';
 
-  $('rx').textContent = rate(d.net.rx_rate);
-  $('tx').textContent = rate(d.net.tx_rate);
+  $('rx').textContent = rate(d.net.rx_rate); $('tx').textContent = rate(d.net.tx_rate);
   $('rxt').textContent = gb(d.net.rx_total) + ' acumulados';
   $('txt').textContent = gb(d.net.tx_total) + ' acumulados';
   $('procs').replaceChildren(...d.procs.map(p => {
@@ -768,6 +1100,19 @@ function render(d){
   renderDisks();
 }
 
+// Para un disco que no va a volver: se quita en todos los dispositivos hasta que se conecte otra vez.
+function forget(name){
+  const b = el('button', '', 'Olvidar ' + name);
+  b.type = 'button';
+  b.addEventListener('click', async () => {
+    if (!await ask('¿Olvidar ' + name + '?', 'Olvidar', 'Dejará de salir en el panel. Si lo conectas de nuevo, volverá a aparecer y a vigilarse.')) return;
+    b.disabled = true;
+    try{ await api('/api/disks', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({action: 'forget', name})}); await loadDisks(); }
+    catch(e){ b.disabled = false; b.textContent = 'No se pudo olvidar ' + name + '. Reintentar'; }
+  });
+  return b;
+}
+let diskHtml = '';
 function renderDisks(){
   if (!live) return;
   const watched = new Map(((dk && dk.volumes) || []).map(v => [v.name, v]));
@@ -781,7 +1126,7 @@ function renderDisks(){
       li.append(el('div', 'side', gb(d.free) + ' libres', el('div', 'muted', 'de ' + gb(d.total))));
       const f = el('i'); f.style.width = Math.min(100, d.percent) + '%';
       li.append(el('div', 'meter', f));
-    }
+    } else li.append(forget(name));
     return li;
   };
   const rows = live.disks.map(d => {
@@ -791,7 +1136,9 @@ function renderDisks(){
     return li;
   });
   for (const v of watched.values()) rows.push(row(v.name, null, v));
-  $('disks').replaceChildren(...rows);
+  // Como en los modelos: sin cambios no se redibuja, y un toque a medias no se pierde.
+  const html = rows.map(r => r.outerHTML).join('');
+  if (html !== diskHtml){ diskHtml = html; $('disks').replaceChildren(...rows); }
   $('events').replaceChildren(...((dk && dk.recent) || []).slice(0, 5).map(e => el('li', '',
     hm(e.ts, {day: 'numeric', month: 'short'}) + ': ' + e.vol + (e.event === 'disconnect' ? ' se desconectó' : ' se conectó'))));
 }
@@ -799,14 +1146,14 @@ function renderDisks(){
 /* ---- modelos y oMLX ---- */
 const CUT = 'Se cortará cualquier respuesta en curso.';
 const short = id => id.split('/').pop();
-let iaHtml = '', busy = false, working = null;
+let iaHtml = '', busy = false, working = null, doing = null;
 function btn(label, confirm, body, warn = CUT){
   const id = body.action + (body.model || '');
-  const b = el('button', '', label);
+  const b = el('button', soft() && busy && doing === id ? 'wait' : '', label);
   b.type = 'button'; b.dataset.id = id; b.disabled = busy || offline;
   b.addEventListener('click', async () => {
     if (confirm){
-      const verb = label.split(' ')[0], name = body.model ? short(body.model) + (body.action === 'load' ? ' en la RAM' : ' de la RAM') : 'oMLX';
+      const verb = label.split(' ')[0], name = body.model ? short(body.model) + (body.action === 'load' ? ' en la RAM' : ' de la RAM') : body.action === 'clear_cache' ? 'la caché de oMLX' : 'oMLX';
       if (!await ask('¿' + verb + ' ' + name + '?', verb, warn)) return;
     }
     act(body);
@@ -844,6 +1191,14 @@ function renderIA(){
     btn('Detener', true, {service: 'omlx', action: 'stop'}));
   else b.append(btn('Iniciar', false, {service: 'omlx', action: 'start'}));
   rows.push(el('li', '', what('Servidor oMLX', on ? 'En marcha, puerto ' + s.port : starting ? 'Iniciándose' : 'Detenido'), b));
+  const c = svc.cache;
+  if (c){
+    const where = 'l disco ' + (c.volume || 'interno');   // «el» o «del»
+    const li = el('li', '', what('Caché en disco', c.bytes ? gb(c.bytes) + ' en e' + where : 'Vacía, en e' + where));
+    if (on && c.bytes) li.append(btn('Liberar caché', true, {service: 'omlx', action: 'clear_cache'},
+      'Se borrarán ' + gb(c.bytes) + ' de' + where + '. No se tocan los modelos ni tus archivos. Al retomar una conversación, la primera respuesta tardará más.'));
+    rows.push(li);
+  }
   // Solo se redibuja si algo cambió: así no se pierde un toque a medias ni se corta el latido.
   const html = rows.map(r => r.outerHTML).join('');
   if (html !== iaHtml){ iaHtml = html; $('ia').replaceChildren(...rows); }
@@ -851,20 +1206,20 @@ function renderIA(){
 }
 function say(t, err){ $('iamsg').textContent = t; $('iamsg').classList.toggle('err', !!err); }
 async function act(body){
-  busy = true; working = body.action === 'load' ? body.model : null; renderIA();
-  say({load: 'Cargando ' + short(body.model || '') + '. Puede tardar un poco…', unload: 'Liberando la RAM…', stop: 'Deteniendo oMLX…', start: 'Iniciando oMLX…', restart: 'Reiniciando oMLX…'}[body.action]);
+  busy = true; doing = body.action + (body.model || ''); working = body.action === 'load' ? body.model : null; renderIA();
+  say({load: 'Cargando ' + short(body.model || '') + '. Puede tardar un poco…', unload: 'Liberando la RAM…', stop: 'Deteniendo oMLX…', start: 'Iniciando oMLX…', restart: 'Reiniciando oMLX…', clear_cache: 'Liberando la caché. Puede tardar un poco…'}[body.action]);
   try{
     const d = await api('/api/control', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body),
       signal: AbortSignal.timeout(body.action === 'load' ? 260000 : 100000)});
-    say(d.pending ? body.action === 'load' ? 'Sigue cargándose; aparecerá «En RAM» al terminar.' : 'Cerrando la respuesta en curso; se liberará enseguida.'
-      : {load: 'Modelo cargado en la RAM.', unload: 'Modelo liberado de la RAM.', stop: 'oMLX detenido.', start: 'oMLX iniciado.', restart: 'oMLX reiniciado.'}[body.action]);
+    say(d.pending ? body.action === 'load' ? 'Sigue cargándose; aparecerá «En RAM» al terminar.' : body.action === 'clear_cache' ? 'oMLX sigue borrando; el tamaño bajará al terminar.' : 'Cerrando la respuesta en curso; se liberará enseguida.'
+      : {load: 'Modelo cargado en la RAM.', unload: 'Modelo liberado de la RAM.', stop: 'oMLX detenido.', start: 'oMLX iniciado.', restart: 'oMLX reiniciado.', clear_cache: d.freed ? 'Caché liberada: ' + gb(d.freed) + '.' : 'oMLX terminó, pero no consta espacio liberado.'}[body.action]);
   }catch(e){
     // Sin respuesta (móvil bloqueado, red): la orden pudo llegar igualmente.
     if (e.name !== 'Error') say('Se perdió la conexión. La lista mostrará cómo ha quedado.', true);
     else say('No se pudo completar: ' + e.message, true);
   }
   await loadSvc();
-  busy = false; working = null; renderIA();
+  busy = false; working = doing = null; renderIA();
   setTimeout(loadSvc, 3000);
 }
 async function loadSvc(){
@@ -919,7 +1274,9 @@ pushUI().catch(() => { $('push').hidden = true; });
 const buf = [];
 const METRICS = {...NAMES, net: 'Red'};
 const RANGES = {'5m': ['5 min', 300, 2], '1h': ['1 h', 3600, 30], '24h': ['24 h', 86400, 300], '7d': ['7 días', 604800, 1800]};
-let metric = 'gpu', range = '24h', past = null, shown = null;
+let metric = 'gpu', range = '24h', past = null, shown = null, wave = true, waving = null, shape = null;
+// La línea pasa de la forma anterior a la nueva como una ola, de izquierda a derecha.
+const swell = window.Mov && Mov.bezier(.22, 1, .3, 1), STEPS = 80;
 const val = p => metric === 'net' ? p.rx + p.tx : p[metric];
 const fmt = v => metric === 'net' ? rate(v) : nf(v) + ' %';
 
@@ -927,21 +1284,46 @@ function seg(id, items, get, set){
   const all = Object.entries(items).map(([k, v]) => {
     const b = el('button', '', Array.isArray(v) ? v[0] : v);
     b.type = 'button';
-    b.addEventListener('click', () => { set(k); sync(); });
+    b.addEventListener('click', () => { set(k, b); sync(); });
     return [k, b];
   });
-  const sync = () => all.forEach(([k, b]) => b.setAttribute('aria-pressed', k === get()));
-  $(id).append(...all.map(x => x[1])); sync();
+  const thumb = el('i', 'thumb'); let at = null;
+  const slide = jump => {
+    const b = all.find(x => x[0] === get())[1], to = {x: b.offsetLeft, width: b.offsetWidth};
+    if (!to.width || at && at.x === to.x && at.width === to.width) return;
+    if (at && !jump && lively()) Mov.animate(thumb, {x: [at.x, to.x], width: [at.width, to.width]}, {type: 'spring', duration: .5, bounce: .28});
+    else if (window.Mov) Mov.animate(thumb, to, {duration: 0});
+    else { thumb.style.transform = `translateX(${to.x}px)`; thumb.style.width = to.width + 'px'; }
+    at = to;
+  };
+  const sync = () => { all.forEach(([k, b]) => b.setAttribute('aria-pressed', k === get())); slide(); };
+  $(id).append(thumb, ...all.map(x => x[1])); sync();
+  new ResizeObserver(() => slide(true)).observe($(id));
+  return sync;
 }
-seg('look', {mac: 'Macintosh', os9: 'Mac OS 9', aqua: 'Aqua'}, () => ({9: 'os9', x: 'aqua'})[os()] || 'mac', k => {
-  const d = document.documentElement.dataset;
-  if (k === 'mac') delete d.os; else d.os = k === 'os9' ? '9' : 'x';
-  logo(); $('face').dataset.mood = ''; warn(); headline(); if (live) renderDisks();   // redibuja los iconos
-  store(k); themeColor(); renderIA(); draw(); scrollTo(0, 0);
+// El aspecto nuevo se abre en círculo desde el botón pulsado.
+const lookSync = seg('look', {cristal: 'Cristal', aqua: 'Aqua', os9: 'Mac OS 9', mac: 'Macintosh'}, () => ({9: 'os9', x: 'aqua', c: 'cristal'})[os()] || 'mac', (k, b) => {
+  if (!document.startViewTransition || !lively() || k === 'mac' || k === 'os9') return look(k, b);
+  const r = b.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
+  document.startViewTransition(() => look(k, b)).ready.then(() => document.documentElement.animate(
+    {clipPath: [`circle(0 at ${x}px ${y}px)`, `circle(${Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y))}px at ${x}px ${y}px)`]},
+    {duration: 750, easing: 'cubic-bezier(.6,0,.1,1)', pseudoElement: '::view-transition-new(root)'})).catch(() => {});
 });
+function look(k, b){
+  const y = b.getBoundingClientRect().top;
+  const d = document.documentElement.dataset;
+  if (k === 'mac') delete d.os; else d.os = {os9: '9', aqua: 'x', cristal: 'c'}[k];
+  for (const w of [$('head'), $('bands')]) if (k === 'cristal' && w.hasAttribute('data-shut')) fold(w, w.querySelector('.box'));   // aquí no se pliegan
+  if (!soft()) for (const w of document.querySelectorAll('main section')) if (w.fold){ w.fold.stop(); w.fold = null; w.style.height = w.style.overflow = ''; w.toggleAttribute('data-shut', w.querySelector('.box').getAttribute('aria-expanded') === 'false'); }
+  headlineText($('status').textContent); place();
+  logo(); $('face').dataset.mood = ''; warn(); headline(); if (live){ render(live); renderDisks(); }   // redibuja cifras e iconos
+  store(k); themeColor(); iaHtml = ''; renderIA(); draw(); lens();
+  lookSync();                                          // la animación aplica el aspecto más tarde que el toque
+  scrollBy(0, b.getBoundingClientRect().top - y);      // el selector no se mueve de debajo del dedo
+}
 addEventListener('resize', () => draw());
-seg('metric', METRICS, () => metric, k => { metric = k; draw(); });
-seg('range', RANGES, () => range, k => { range = k; past = null; draw(); loadPast(); });
+seg('metric', METRICS, () => metric, k => { metric = k; wave = true; draw(); });
+seg('range', RANGES, () => range, k => { range = k; past = null; wave = true; draw(); loadPast(); });
 
 async function loadPast(){
   const r = range;
@@ -956,6 +1338,7 @@ function draw(){
   box.className = 'plot s-' + metric;
   const src = range === '5m' ? buf : past;
   shown = null;
+  if (waving){ waving.stop(); waving = null; }
   if (!src){ box.replaceChildren(); $('hnote').textContent = 'Cargando…'; return; }
   const pts = src.filter(p => val(p) != null);
   if (pts.length < 2){
@@ -970,13 +1353,29 @@ function draw(){
   // Un hueco mayor de 3 muestras se deja en blanco: el Mac no estaba midiendo.
   const runs = [];
   pts.forEach((p, i) => { if (!i || p.t - pts[i - 1].t > step * 3 + 4) runs.push([]); runs[runs.length - 1].push(p); });
-  let s = '';
+  let s = '<linearGradient id="fade" x2="0" y2="200" gradientUnits="userSpaceOnUse"><stop stop-color="currentColor" stop-opacity=".5"/><stop offset="1" stop-color="currentColor" stop-opacity=".03"/></linearGradient>';
   for (const v of [0, .5, 1]) s += `<line class="gr" x1="0" x2="${W}" y1="${v * 200}" y2="${v * 200}"/>`;
-  for (const r of runs){
-    const d = r.map(p => X(p.t).toFixed(1) + ' ' + Y(val(p)).toFixed(1)).join('L');
-    s += `<path class="area" d="M${X(r[0].t).toFixed(1)} 200L${d}L${X(r[r.length - 1].t).toFixed(1)} 200Z"/><path class="ln" d="M${d}"/>`;
+  const from = shape, go = wave && lively();
+  const line = q => runs.map(r => {
+    const d = r.map(p => {
+      const x = X(p.t); let y = Y(val(p));
+      if (q < 1){ const f = x / W, was = from ? from[Math.round(f * STEPS)] : 200; y = was + (y - was) * swell(Math.min(1, Math.max(0, q * 1.7 - f * .7))); }
+      return x.toFixed(1) + ' ' + y.toFixed(1);
+    }).join('L');
+    return ['M' + X(r[0].t).toFixed(1) + ' 200L' + d + 'L' + X(r[r.length - 1].t).toFixed(1) + ' 200Z', 'M' + d];
+  });
+  for (const [a, b] of line(go ? 0 : 1)) s += `<path class="area" d="${a}"/><path class="ln" d="${b}"/>`;
+  shape = Array(STEPS + 1).fill(200);
+  for (const p of pts) shape[Math.round(X(p.t) / W * STEPS)] = Y(val(p));
+  box.innerHTML = `<svg viewBox="0 0 ${W} 200" preserveAspectRatio="none" role="img">${s}</svg><div id="cur" hidden></div><div id="tip" hidden></div><i id="now"></i>`;
+  const end = pts[pts.length - 1], dot = $('now');
+  dot.style.left = 44 + X(end.t) + 'px'; dot.style.top = `calc((100% - 24px) * ${Y(val(end)) / 200})`;
+  wave = false;
+  if (go){
+    const ps = [...box.querySelectorAll('path')];
+    Mov.animate(dot, {opacity: [0, 0, 1], scale: [0, 0, 1]}, {duration: 1.3, times: [0, .75, 1]});
+    waving = Mov.animate(0, 1, {duration: 1.2, ease: 'linear', onUpdate: q => line(q).forEach((d, i) => { ps[i * 2].setAttribute('d', d[0]); ps[i * 2 + 1].setAttribute('d', d[1]); })});
   }
-  box.innerHTML = `<svg viewBox="0 0 ${W} 200" preserveAspectRatio="none" role="img">${s}</svg><div id="cur" hidden></div><div id="tip" hidden></div>`;
   const avg = vals.reduce((a, b) => a + b, 0) / vals.length;
   const sum = `Media ${fmt(avg)}, máximo ${fmt(max)}`;
   box.firstChild.setAttribute('aria-label', `${METRICS[metric]}, últimos ${label}. ${sum}`);

@@ -8,7 +8,8 @@ Sirve estas rutas en el puerto 8899 (configurable con DASH_PORT):
   /api/history   historial agregado (?range=1h|24h|7d, SQLite)
   /api/services  estado de los servicios controlables (oMLX)
   /api/control   POST {"service", "action": start|stop|restart} o
-                 {"service": "omlx", "action": "load"|"unload", "model": id}
+                 {"service": "omlx", "action": "load"|"unload", "model": id} o
+                 {"service": "omlx", "action": "clear_cache"}
   /archivos      gestor de archivos (archivos.py; /api/files/*, con contraseña)
   /api/push      avisos de la propia web (avisos.py)
   /api/disks     estado e histórico de desconexiones de discos externos
@@ -25,6 +26,7 @@ Requiere: psutil y cryptography (venv en .venv/)
 """
 
 import ipaddress
+import hashlib
 import json
 import os
 import platform
@@ -51,6 +53,11 @@ _FORCED_HOST = os.environ.get("DASH_HOST", "")
 _HERE = os.path.dirname(os.path.abspath(__file__))
 with open(os.path.join(_HERE, "index.html"), encoding="utf-8") as _f:
     HTML = _f.read()
+with open(os.path.join(_HERE, "movimiento.js"), "rb") as _f:
+    MOVE = _f.read()
+# La huella en la dirección permite guardarlo en caché sin servir uno viejo.
+HTML = HTML.replace('"/movimiento.js"', '"/movimiento.js?v=%s"'
+                    % hashlib.sha256(MOVE).hexdigest()[:10])
 with open(os.path.join(_HERE, "sw.js"), "rb") as _f:
     SW = _f.read()
 
@@ -71,7 +78,7 @@ FILES_HTML = _files_page()
 MANIFEST = json.dumps({
     "name": "Mac Monitor", "short_name": "Mac Monitor", "lang": "es",
     "id": "/", "start_url": "/", "scope": "/", "display": "standalone",
-    "background_color": "#3d7cc9", "theme_color": "#f3f3f5",
+    "background_color": "#dce8f3", "theme_color": "#dce8f3",
     "icons": [{"src": "/apple-touch-icon.png", "sizes": "180x180",
                "type": "image/png"}]})
 with open(os.path.join(_HERE, "icon.png"), "rb") as _f:
@@ -526,6 +533,21 @@ def disks_status():
                        for r in recent if r[1] in known][:20]}
 
 
+def forget_disk(name):
+    """Deja de mostrar un disco que ya no se usa. Su histórico se conserva y,
+    si se vuelve a conectar, DiskWatcher lo apunta otra vez."""
+    if name in archivos.external_volumes():
+        return 409, {"error": "ese disco está conectado"}
+    con = _db()
+    try:
+        n = con.execute("DELETE FROM external_disks WHERE vol = ?",
+                        (name,)).rowcount
+        con.commit()
+    finally:
+        con.close()
+    return (200, {"ok": True}) if n else (404, {"error": "disco desconocido"})
+
+
 class DiskWatcher(threading.Thread):
     """Registra desconexiones y conexiones de almacenamiento externo."""
 
@@ -818,6 +840,73 @@ def unload_model(model_id):
     return 200, {"ok": True, "pending": out.get("status") == "unloading"}
 
 
+def _cache_dir():
+    """Carpeta de la caché en disco de oMLX, según su configuración."""
+    with open(OMLX_SETTINGS, encoding="utf-8") as f:
+        path = json.load(f).get("cache", {}).get("ssd_cache_dir")
+    return os.path.realpath(os.path.expanduser(
+        path or os.path.join(os.path.dirname(OMLX_SETTINGS), "cache")))
+
+
+def _cache_bytes(root):
+    """Lo que ocupan los archivos que oMLX borra al vaciar su caché: bloques
+    (carpetas 0-f) y _gdn_sidecars. No cuenta lo que esa orden conserva."""
+    os.stat(root)                         # disco desconectado = error, no 0
+    total = 0
+    for sub in [*"0123456789abcdef", "_gdn_sidecars"]:
+        for folder, _, files in os.walk(os.path.join(root, sub)):
+            for name in files:
+                if name.endswith(".safetensors"):
+                    try:
+                        total += os.lstat(os.path.join(folder, name)).st_size
+                    except FileNotFoundError:
+                        pass              # oMLX la acaba de retirar
+    return total
+
+
+_cache_seen = {"ts": 0.0, "info": None}   # la web pregunta cada 2 s
+
+
+def cache_info(fresh=False):
+    """{"bytes", "volume"} de la caché en disco; None si no se puede leer.
+    `volume` es el disco externo donde está, o None si es el interno."""
+    if fresh or time.time() - _cache_seen["ts"] > 20:
+        try:
+            root = _cache_dir()
+            parts = root.split(os.sep)
+            info = {"bytes": _cache_bytes(root),
+                    "volume": parts[2] if parts[1] == "Volumes" else None}
+        except (OSError, ValueError, AttributeError, TypeError):
+            info = None
+        _cache_seen.update(ts=time.time(), info=info)
+    return _cache_seen["info"]
+
+
+def clear_cache():
+    """Vacía la caché en disco con la orden del propio oMLX, que así no se
+    queda con un índice de archivos borrados; (código, respuesta)."""
+    before = cache_info(fresh=True)
+    if before is None:
+        return 502, {"error": "no se encuentra la caché; ¿está conectado el disco?"}
+    try:
+        now = _omlx("/admin/api/activity")["active_models"]
+        if now["total_active_requests"] or now["total_waiting_requests"]:
+            return 409, {"error": "oMLX está respondiendo; prueba cuando termine"}
+        _omlx("/admin/api/ssd-cache/clear", "POST", timeout=90)
+    except urllib.error.HTTPError as e:
+        print(f"[macmonitor] control: vaciar caché → {e.code}", flush=True)
+        return 502, {"error": f"oMLX respondió con el error {e.code}"}
+    except TimeoutError:                  # oMLX sigue borrando por su cuenta
+        return 200, {"ok": True, "pending": True}
+    except (OSError, ValueError, KeyError, TypeError) as e:
+        print(f"[macmonitor] vaciar caché: {type(e).__name__}", flush=True)
+        return 502, {"error": "no se pudo hablar con oMLX"}
+    after = cache_info(fresh=True)
+    freed = max(0, before["bytes"] - after["bytes"]) if after else None
+    print(f"[macmonitor] control: vaciar caché → {freed} bytes", flush=True)
+    return 200, {"ok": True, "pending": False, "freed": freed}
+
+
 def services_status():
     """Estado de cada servicio: si su puerto responde (sondeo TCP de 1 s)
     y el estado del job en launchd."""
@@ -858,13 +947,15 @@ def services_status():
         except (OSError, ValueError, KeyError) as e:
             print(f"[macmonitor] modelos: {type(e).__name__}", flush=True)
             models = None                 # None = no se pudo consultar
-    return {"services": out, "models": models}
+    return {"services": out, "models": models,
+            "cache": cache_info() if out["omlx"]["installed"] else None}
 
 
 # ---------------------------------------------------------------- HTTP
 
 class Server(ThreadingHTTPServer):
     daemon_threads = True
+    request_queue_size = 64      # con 5, varias pestañas a la vez se cortaban
 
     def server_bind(self):
         # HTTPServer resuelve aquí el nombre DNS de la IP: puede bloquear el
@@ -905,6 +996,10 @@ class Handler(BaseHTTPRequestHandler):
             return
         if url.path == "/sw.js":
             self._send(200, "text/javascript; charset=utf-8", SW, "no-cache")
+            return
+        if url.path == "/movimiento.js":
+            self._send(200, "text/javascript; charset=utf-8", MOVE,
+                       "max-age=31536000, immutable")
             return
         if url.path == "/manifest.webmanifest":
             self._send(200, "application/manifest+json", MANIFEST.encode(),
@@ -970,7 +1065,7 @@ class Handler(BaseHTTPRequestHandler):
         if path.startswith("/api/files/"):
             archivos.handle(self, urllib.parse.urlsplit(self.path))
             return
-        if path not in ("/api/control", "/api/push"):
+        if path not in ("/api/control", "/api/push", "/api/disks"):
             self._send(404, "text/plain; charset=utf-8",
                        b"no encontrado", "no-store")
             return
@@ -1009,12 +1104,20 @@ class Handler(BaseHTTPRequestHandler):
         if path == "/api/push":
             self._push(payload)
             return
+        if path == "/api/disks":
+            name = payload.get("name")
+            if payload.get("action") != "forget" or not isinstance(name, str):
+                self._json(400, {"error": "acción no permitida"})
+                return
+            self._json(*forget_disk(name))
+            return
         svc = _SERVICES.get(str(payload.get("service")))
         action = payload.get("action")
         model = payload.get("model")
         on_model = {"load": load_model, "unload": unload_model}.get(
             action if isinstance(action, str) and isinstance(model, str) else "")
-        if not svc or not (on_model or action in _CONTROL_ACTIONS):
+        if not svc or not (on_model or action == "clear_cache"
+                           or action in _CONTROL_ACTIONS):
             self._send(400, "application/json",
                        '{"error": "servicio o acción no permitida"}'
                        .encode("utf-8"), "no-store")
@@ -1027,6 +1130,9 @@ class Handler(BaseHTTPRequestHandler):
         try:
             if on_model:
                 self._json(*on_model(model))
+                return
+            if action == "clear_cache":
+                self._json(*clear_cache())
                 return
             brew = _brew_path()
             if not brew:

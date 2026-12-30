@@ -1,11 +1,11 @@
 <!doctype html>
-<html lang="es" data-theme="mac" data-os="x">
+<html lang="es" data-theme="mac" data-os="c">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
-<meta name="theme-color" content="#f3f3f5" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#36363b" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#dce8f3" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#070b14" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mac Monitor">
 <!--ICONO-->
@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <title>Archivos del Mac</title>
 <script>
-try{ const t = localStorage.getItem('tema'), d = document.documentElement.dataset; if (t === 'mac') delete d.os; if (t === 'os9') d.os = '9'; }catch(e){}
+try{ const t = localStorage.getItem('tema'), d = document.documentElement.dataset; if (t === 'mac') delete d.os; if (t === 'os9') d.os = '9'; if (t === 'aqua') d.os = 'x'; }catch(e){}
 </script>
 <!--ESTILO-->
 <style>
@@ -207,9 +207,43 @@ label{font-size:.875rem;font-weight:600}
   & .dlg button.main{border-color:#2c5f9f;background:var(--blue);color:light-dark(#000,#fff);box-shadow:var(--gel)}
   & .dlg button.main:active{background:var(--blue);filter:brightness(.8)}
 }
+
+/* Cristal */
+[data-theme=mac][data-os=c]{
+  & :is(input,select){border:0;border-radius:14px;min-height:42px;padding:0 16px;background:var(--well);box-shadow:inset 0 1px 3px rgb(20 45 80/.16);font:400 1rem/1.2 var(--chi)}
+  & select{border-radius:99px;background:var(--key);box-shadow:var(--rim),0 1px 3px rgb(20 50 90/.18);font:500 .9375rem/1 var(--chi)}
+  & #q{border-radius:99px}
+  & label{font:500 .875rem/1.2 var(--chi)}
+  & #gate{background:var(--glass)}
+  & #menu{-webkit-backdrop-filter:blur(14px) saturate(1.7);backdrop-filter:blur(14px) saturate(1.7)}
+  & :is(.where,.tools){background:none;margin:0;padding:0 0 12px} & .tools{border-bottom:1px solid var(--line)}
+  & :is(#crumbs a,#crumbs span){font:500 .9375rem/1.2 var(--chi)}
+  & #crumbs a{color:var(--act);text-decoration:none} & #crumbs a:hover{text-decoration:underline}
+  & .files .open b{font:500 .9375rem/1.35 var(--chi)}
+  & .files .open{box-shadow:none;transition:none} & .files .open:active{scale:1;box-shadow:none;background:none!important}
+  & .files .open:hover{background:none!important}
+  & .files>li{transition:background .2s} & .files .th img{border-radius:8px}
+  & .files .sel{background:color-mix(in srgb,var(--act) 18%,transparent)}
+  & .files .pick input{border:1.5px solid var(--ink2);border-radius:50%;background:none;box-shadow:none;padding:0;transition:scale var(--spring)}
+  & .files .pick input:checked{scale:1.12;border-color:var(--act);box-shadow:none;background:var(--act) url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'><path d='M2.400 5.200l1.900 2L7.700 3.200' fill='none' stroke='white' stroke-width='1.500' stroke-linecap='round' stroke-linejoin='round'/></svg>") 50%/100% no-repeat}
+  & .files.grid>li{border-radius:18px} & .files.grid .pick input{background-color:var(--page)}
+  & .files.grid .pick input:checked{background-color:var(--act)}
+  & #bar{bottom:12px;margin:16px -10px -10px;padding:14px;border:0;border-radius:22px;background:var(--page);box-shadow:var(--rim),var(--drop)}
+  & #bar p{font:500 .9375rem/1.3 var(--chi)}
+  & progress{height:8px;border:0;border-radius:8px;overflow:hidden} & progress::-webkit-progress-value{background:var(--act);border-radius:8px}
+  & .dlg{border:0;border-radius:28px;background:var(--page);box-shadow:var(--rim),0 40px 90px -20px rgb(5 20 50/.6)}
+  & .dlg::backdrop{background:rgb(10 25 50/.32);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+  & .dlg h2{font:600 1.1875rem/1.25 var(--chi)}
+  & .dlg .btns{gap:10px;padding:0} & .dlg .btns button{background:var(--well)}
+  & .dlg button.main{background:var(--act)!important;color:var(--act-ink)!important;box-shadow:none} & .dlg button.main.bad{background:var(--bad)!important;color:var(--page)!important}
+  & #view{background:var(--page)} & :is(#view .top,#view .btns){background:none;border-color:var(--line);box-shadow:none}
+  & #view-t{font:600 1rem/1.3 var(--chi)}
+}
+@media(prefers-color-scheme:dark){[data-theme=mac][data-os=c] .files .pick input:checked{background-image:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'><path d='M2.400 5.200l1.900 2L7.700 3.200' fill='none' stroke='%2306172e' stroke-width='1.500' stroke-linecap='round' stroke-linejoin='round'/></svg>")}}
 </style>
 </head>
 <body>
+<div id="glow" aria-hidden="true"></div>
 <nav id="menu" aria-label="Secciones">
   <span id="logo"></span><a href="/">Monitor</a>
 </nav>

@@ -38,9 +38,34 @@ Para quitarla: `launchctl bootout gui/$(id -u)/com.villavisuales.monitordash`,
 
 ## Aspecto
 
-Al pie de la página se elige entre **Macintosh** (blanco y negro, 1984), **Mac OS 9**
-(1999) y **Aqua** (Mac OS X, 2001; predeterminado). Vale también para Archivos.
+Al pie de la página se elige entre **Cristal** (2026; predeterminado), **Aqua** (Mac OS X,
+2001), **Mac OS 9** (1999) y **Macintosh** (blanco y negro, 1984). Vale también para Archivos.
 Cada dispositivo recuerda el suyo; claro u oscuro sigue al sistema.
+
+En Cristal y Aqua, los paneles se reordenan arrastrándolos por el título (con el dedo, mantén pulsado un
+momento; con teclado, espacio y flechas). Cada dispositivo guarda su orden, y el del móvil va aparte.
+
+### Movimiento
+
+Solo en Cristal y Aqua. Macintosh y Mac OS 9 se quedan quietos, sin arrastre y con el orden de siempre.
+
+`movimiento.js` reúne NumberFlow (cifras), Motion (muelles), dnd kit (arrastrar) y
+bezier-easing (ola de la gráfica); licencias en `LICENCIAS.md`. Va incluido: no hace falta Internet
+ni compilar. Para actualizarlo, con Node y en una carpeta aparte:
+
+```sh
+npm i number-flow motion @dnd-kit/dom @dnd-kit/collision bezier-easing esbuild
+cat > entrada.js <<'JS'
+import NumberFlow from 'number-flow';
+import {animate, spring, stagger} from 'motion';
+import {DragDropManager, Droppable, Accessibility} from '@dnd-kit/dom';
+import {Sortable} from '@dnd-kit/dom/sortable';
+import {pointerIntersection} from '@dnd-kit/collision';
+import bezier from 'bezier-easing';
+window.Mov = {NumberFlow, animate, spring, stagger, DragDropManager, Droppable, Accessibility, Sortable, pointerIntersection, bezier};
+JS
+npx esbuild entrada.js --bundle --minify --format=iife --target=safari16.4,chrome120 --outfile=movimiento.js
+```
 
 ## Servicio (launchd)
 
@@ -92,9 +117,11 @@ tail -f ~/Library/Logs/monitordash.log
   escuchando + job en launchd) y modelos instalados, con `loaded`/`loading` (`models`; `null` si
   oMLX no respondió).
 - `POST /api/control` — `{"service": "omlx", "action": "start|stop|restart"}` o
-  `{"service": "omlx", "action": "load"|"unload", "model": "<id>"}`.
+  `{"service": "omlx", "action": "load"|"unload", "model": "<id>"}` o
+  `{"service": "omlx", "action": "clear_cache"}`.
 - `/api/files/*` — gestor de archivos; exige sesión (`archivos.py`).
 - `GET /api/push`, `POST /api/push` — avisos: `{"action": "on|off|test", …}`.
+- `POST /api/disks` — `{"action": "forget", "name": …}`: olvida un disco desconectado hasta que vuelva a conectarse.
 - `GET /api/disks` — estado de los volúmenes externos y su histórico de
   desconexiones (tabla `disk_events`, sin purga).
 
@@ -126,6 +153,10 @@ actualiza sola. Si copias o borras la carpeta a mano, pulsa «Reiniciar» en
 - «Cargar en RAM» pide confirmación si ya hay otro cargado, porque oMLX puede
   retirarlo (con `single_model_mode`, siempre que esté inactivo).
 - «Liberar RAM» no borra archivos. Pide confirmación porque corta la respuesta en curso.
+- «Liberar caché» vacía la caché en disco de oMLX (la carpeta `ssd_cache_dir` de su
+  configuración) con la orden del propio oMLX. No toca modelos ni otros archivos y conserva
+  `vision_features`. Pide confirmación y se niega si oMLX está respondiendo. El tamaño se
+  mide cada 20 s; si el disco no está conectado, la fila no aparece.
 - Con oMLX detenido se muestra la última lista vista desde que arrancó el monitor.
 - En un Mac sin oMLX (sin `~/.omlx/settings.json`) la sección no aparece.
 
@@ -164,7 +195,7 @@ Mozilla. La clave y los dispositivos están en `avisos.json` (secreto).
 La sección **Modelos instalados** del dashboard permite arrancar / detener / reiniciar
 oMLX (`brew services omlx`, job `sh.brew.omlx`) sin tocar la terminal.
 
-- Detener, Reiniciar y Liberar piden **confirmación** en un diálogo.
+- Detener, Reiniciar, Liberar RAM y Liberar caché piden **confirmación** en un diálogo.
 - Solo se aceptan los servicios y acciones de la lista blanca (`_SERVICES` /
   `_CONTROL_ACTIONS` en `server.py`); no hay comandos arbitrarios.
 - El POST exige `Content-Type: application/json` (bloqueo CSRF: un formulario
